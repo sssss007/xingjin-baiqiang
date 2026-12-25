@@ -139,12 +139,12 @@
     { id: 'rosegarden', name: '月下白玫', sub: '一束由月光与花瓣凝成的白玫瑰 · 为你而开', eyebrow: 'M O O N L I G H T &nbsp;·&nbsp; W H I T E &nbsp; R O S E' },
     { id: 'lilygarden', name: '霜蓝百合', sub: '一束自星霜里盛放的蓝百合 · 清辉满园', eyebrow: 'F R O S T &nbsp; L I G H T &nbsp;·&nbsp; B L U E &nbsp; L I L Y' }
   ];
-  var ALIAS = { spray: 'wild', rose: 'rosegarden', lily: 'lilygarden' };
+  var ALIAS = { fusion: '', spray: 'wild', rose: 'rosegarden', lily: 'lilygarden' };
   var KEY = 'xingjin-bq-bloom';
   var m = /[?&]study=([a-z]+)/i.exec(location.search);
   var idx = -1;
   if (m) {
-    var want = ALIAS[m[1]] || m[1];
+    var want = Object.prototype.hasOwnProperty.call(ALIAS, m[1]) ? ALIAS[m[1]] : m[1];
     for (var i = 0; i < BLOOMS.length; i++) {
       if (BLOOMS[i].id === want) { idx = i; break; }
     }

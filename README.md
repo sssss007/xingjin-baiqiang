@@ -46,6 +46,7 @@
 
 在网址后加上参数即可固定花束，不必等待随机抽选：
 
+- `?study=fusion`：星烬白蔷 · 金阙星羊
 - `?study=wild`（别名 `spray`）：星野碎蓝 · 青岚灵羊
 - `?study=rosegarden`（别名 `rose`）：月下白玫 · 月宫玫羊
 - `?study=lilygarden`（别名 `lily`）：霜蓝百合 · 霜晶雪羊
