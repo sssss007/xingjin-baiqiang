@@ -4684,67 +4684,134 @@ if(t==="lily")return io(i,543,789,0,407,.015,0),{cx:543,cy:724,width:1080,height
   .xl-gem.tap{animation:xlGemTap .42s ease}
   @keyframes xlGemTap{0%{transform:rotate(45deg) scale(1)}45%{transform:rotate(45deg) scale(1.9);box-shadow:0 0 18px rgba(var(--xa),1)}100%{transform:rotate(45deg) scale(1)}}
 
-  /* ============ 丁未羊年 · 星羊与祥云 ============ */
-  .xl-g-zodiac{display:flex;align-items:center;gap:12px;margin-top:17px;font-family:"Segoe UI","Microsoft YaHei",sans-serif;font-size:clamp(9px,1.1vw,11px);letter-spacing:.42em;padding-left:.42em;color:rgb(var(--xc));opacity:0;text-shadow:0 0 14px rgba(var(--xa),.45)}
-  .xl-g-zodiac-line{display:block;width:clamp(18px,3vw,34px);height:1px;background:linear-gradient(90deg,transparent,rgba(var(--xa),.62))}
+  /* ============ 丁未羊年 · 四象星岁仪典 ============ */
+  .xl-g-zodiac{display:flex;align-items:center;gap:12px;margin-top:17px;font-family:"Segoe UI","Microsoft YaHei",sans-serif;font-size:clamp(9px,1.1vw,11px);letter-spacing:.42em;padding-left:.42em;color:rgb(var(--xc));opacity:0;text-shadow:0 0 14px rgba(var(--xa),.45);white-space:nowrap}
+  .xl-g-zodiac-line{display:block;width:clamp(18px,3vw,34px);height:1px;background:linear-gradient(90deg,transparent,rgba(var(--xa),.62));flex:0 0 auto}
   .xl-g-zodiac-line:last-child{background:linear-gradient(270deg,transparent,rgba(var(--xa),.62))}
   #xl-gate.xl-show .xl-g-zodiac{animation:xlUp 1.35s cubic-bezier(.22,.61,.36,1) 1.95s both}
-
-  .xl-goat-wrap{position:fixed;inset:0;z-index:2;pointer-events:none;overflow:hidden;color:rgb(var(--xa));opacity:0;visibility:hidden;transition:opacity 2.2s ease .75s,visibility 0s linear .75s}
-  body.xl-entered .xl-goat-wrap{opacity:1;visibility:visible;transition:opacity 2.2s ease .75s,visibility 0s}
-  body.xl-goat-off .xl-goat-wrap{opacity:0;visibility:hidden;transition:opacity .55s ease,visibility 0s linear .55s}
   html[data-goat="off"] .xl-g-zodiac{display:none}
 
-  .xl-goat-ram{position:absolute;right:clamp(10px,2.4vw,52px);top:clamp(56px,9vh,104px);width:clamp(230px,25.5vw,390px);height:auto;overflow:visible;opacity:.9;mix-blend-mode:screen;filter:drop-shadow(0 0 5px rgba(var(--xa),.46)) drop-shadow(0 0 22px rgba(var(--xa),.20));animation:xlGoatDrift 11s ease-in-out infinite}
-  @keyframes xlGoatDrift{0%,100%{transform:translate3d(0,0,0)}50%{transform:translate3d(0,-7px,0)}}
-  .xl-goat-ram .z-gold{fill:none;stroke:url(#zGold);stroke-linecap:round;stroke-linejoin:round}
-  .xl-goat-ram .z-main{stroke-width:2.15}
-  .xl-goat-ram .z-ridge{stroke-width:1.05;opacity:.72}
-  .xl-goat-ram .z-face{stroke-width:1.85}
-  .xl-goat-ram .z-fine{stroke-width:1.35;opacity:.9}
-  .xl-goat-ram .z-cloud{fill:none;stroke:url(#zGold);stroke-linecap:round;stroke-linejoin:round;stroke-width:1.35;opacity:.42}
-  .xl-goat-ram .z-gem{fill:rgba(255,232,182,.18);stroke:url(#zGold);stroke-width:1.2;stroke-linejoin:round}
-  .xl-goat-ram .z-ring{fill:none;stroke:rgb(var(--xb));stroke-linecap:round}
-  .xl-goat-ram .z-tick{stroke-width:.8;opacity:.32}
-  .xl-goat-ram .z-star{fill:rgb(var(--xb));stroke:none;filter:drop-shadow(0 0 4px rgba(var(--xb),.9))}
-  .xl-goat-ram .z-spark{fill:#fff7e3;stroke:none;filter:drop-shadow(0 0 5px rgba(255,235,190,.9))}
-  .xl-goat-ram .z-glow{stroke:none}
-  .xl-goat-ram .z-orbit{transform-origin:220px 220px;transform-box:view-box;animation:xlGoatOrbit 140s linear infinite}
-  .xl-goat-ram .z-twinkle{animation:xlGoatTwinkle 4.6s ease-in-out infinite}
-  @keyframes xlGoatOrbit{to{transform:rotate(360deg)}}
-  @keyframes xlGoatTwinkle{0%,100%{opacity:.3}50%{opacity:1}}
+  /* 仪典主层：题签 / 中轴星环 / 居中宝印，全部沿画面中轴排布 */
+  .xl-year-layer{position:fixed;inset:0;z-index:5;pointer-events:none;overflow:hidden;opacity:0;visibility:hidden;font-family:var(--yr-font,serif);color:rgb(var(--yr-b));transition:opacity 2s ease .45s,visibility 0s linear .45s}
+  .xl-year-layer[data-theme="fusion"]{--yr-a:245,217,160;--yr-b:255,247,226;--yr-c:185,216,255;--yr-glow:244,216,160;--yr-deep:5,12,24;--yr-font:"Noto Serif SC","Source Han Serif SC","Songti SC","STSong","SimSun",serif}
+  .xl-year-layer[data-theme="wild"]{--yr-a:162,241,212;--yr-b:234,255,243;--yr-c:255,222,139;--yr-glow:112,240,198;--yr-deep:4,20,22;--yr-font:"KaiTi","STKaiti","Kaiti SC","Noto Serif SC","Songti SC",serif}
+  .xl-year-layer[data-theme="rosegarden"]{--yr-a:255,208,219;--yr-b:255,242,236;--yr-c:255,216,168;--yr-glow:255,182,202;--yr-deep:24,8,18;--yr-font:"FangSong","STFangsong","Fangsong SC","Noto Serif SC","Songti SC",serif}
+  .xl-year-layer[data-theme="lilygarden"]{--yr-a:201,214,255;--yr-b:243,248,255;--yr-c:188,232,255;--yr-glow:174,195,255;--yr-deep:7,10,26;--yr-font:"Noto Serif SC","Source Han Serif SC","Songti SC","STSong","SimSun",serif}
+  body.xl-entered:not(.xl-goat-off) .xl-year-layer{opacity:1;visibility:visible}
+  body.xl-entered.xl-goat-off .xl-year-layer{opacity:0;visibility:hidden;transition:opacity .55s ease,visibility 0s linear .55s}
+  body:not(.xl-goat-off) .xl-caption{display:none !important}
 
-  .xl-goat-seal{position:absolute;left:clamp(16px,2.5vw,38px);bottom:clamp(74px,10.5vh,108px);display:flex;flex-direction:column;align-items:center;gap:8px;padding:10px 9px 11px;border:1px solid rgba(var(--xa),.38);border-radius:6px;background:linear-gradient(180deg,rgba(7,19,34,.68),rgba(4,10,20,.34));box-shadow:inset 0 0 0 3px rgba(3,8,18,.48),inset 0 0 0 4px rgba(var(--xa),.10),0 0 26px rgba(var(--xa),.08);backdrop-filter:blur(5px);pointer-events:none}
-  .xl-goat-seal::before,.xl-goat-seal::after{content:"";position:absolute;width:9px;height:9px;border:1px solid rgba(var(--xa),.75);pointer-events:none}
-  .xl-goat-seal::before{left:3px;top:3px;border-right:0;border-bottom:0}
-  .xl-goat-seal::after{right:3px;bottom:3px;border-left:0;border-top:0}
-  .xl-goat-seal-glyph{display:grid;place-items:center;width:27px;height:27px;border-radius:50%;border:1px solid rgba(var(--xa),.58);font-family:"Noto Serif SC","Songti SC","STSong","SimSun",serif;font-size:15px;line-height:1;letter-spacing:0;color:#fff3d2;text-shadow:0 0 10px rgba(var(--xa),.65)}
-  .xl-goat-seal-text{writing-mode:vertical-rl;font-family:"Noto Serif SC","Songti SC","STSong","SimSun",serif;font-size:12px;letter-spacing:.3em;line-height:1.25;color:rgb(var(--xb));opacity:.93;text-shadow:0 0 10px rgba(var(--xa),.38)}
-  .xl-goat-seal-year{font-family:"Segoe UI",sans-serif;font-size:9px;letter-spacing:.14em;padding-top:6px;border-top:1px solid rgba(var(--xa),.32);color:rgb(var(--xc));opacity:.95}
+  .xl-year-glow{position:absolute;inset:-8%;background:radial-gradient(ellipse 58% 56% at 50% 49%,rgba(var(--yr-glow),.13) 0%,rgba(var(--yr-glow),.045) 38%,transparent 68%);mix-blend-mode:screen;pointer-events:none}
+  .xl-year-glow::after{content:"";position:absolute;left:50%;top:0;bottom:0;width:1px;transform:translateX(-50%);background:linear-gradient(180deg,transparent 0%,rgba(var(--yr-glow),.22) 13%,transparent 34%,transparent 66%,rgba(var(--yr-glow),.22) 87%,transparent 100%);opacity:.6}
+
+  .xl-year-mandala{position:absolute;left:50%;top:50%;width:min(102vmin,1040px);height:min(102vmin,1040px);transform:translate(-50%,-50%) scale(.955);opacity:0;overflow:visible;mix-blend-mode:screen;filter:drop-shadow(0 0 7px rgba(var(--yr-glow),.34));transition:opacity 2.2s ease .55s,transform 2.6s cubic-bezier(.2,.65,.3,1) .5s}
+  body.xl-entered:not(.xl-goat-off) .xl-year-mandala{opacity:1;transform:translate(-50%,-50%) scale(1)}
+  .xl-year-mandala .m-line{fill:none;stroke:rgb(var(--yr-a));stroke-linecap:round;stroke-linejoin:round}
+  .xl-year-mandala .m-soft{fill:none;stroke:rgb(var(--yr-b));stroke-linecap:round;stroke-linejoin:round}
+  .xl-year-mandala .m-gold{fill:none;stroke:rgb(var(--yr-c));stroke-linecap:round;stroke-linejoin:round}
+  .xl-year-mandala .m-star{fill:rgb(var(--yr-b));stroke:none;filter:drop-shadow(0 0 5px rgba(var(--yr-b),.9))}
+  .xl-year-mandala .m-dot{fill:rgb(var(--yr-c));stroke:none;filter:drop-shadow(0 0 6px rgba(var(--yr-c),.9))}
+  .xl-year-mandala .m-petal{fill:rgba(var(--yr-glow),.12);stroke:rgb(var(--yr-a));stroke-width:1;stroke-linejoin:round}
+  .xl-year-mandala .m-leaf{fill:rgba(var(--yr-glow),.14);stroke:rgb(var(--yr-a));stroke-width:.9;stroke-linejoin:round}
+  .xl-year-mandala .m-spin,.xl-year-mandala .m-spin-r{transform-origin:500px 500px;transform-box:view-box}
+  .xl-year-mandala .m-spin{animation:xlYearSpin var(--dur,180s) linear infinite}
+  .xl-year-mandala .m-spin-r{animation:xlYearSpinR var(--dur,220s) linear infinite}
+  @keyframes xlYearSpin{to{transform:rotate(360deg)}}
+  @keyframes xlYearSpinR{to{transform:rotate(-360deg)}}
+  .xl-year-mandala .m-twinkle{animation:xlYearTwinkle 4.8s ease-in-out infinite}
+  @keyframes xlYearTwinkle{0%,100%{opacity:.28}50%{opacity:1}}
+  .xl-year-mandala .m-breathe{animation:xlYearBreathe 7.5s ease-in-out infinite}
+  @keyframes xlYearBreathe{0%,100%{opacity:.42}50%{opacity:.88}}
+
+  .xl-year-head{position:absolute;top:clamp(10px,2vh,20px);left:50%;width:min(94vw,780px);transform:translateX(-50%);z-index:3;isolation:isolate;text-align:center;opacity:0;translate:0 -10px;transition:opacity 1.4s ease .85s,translate 1.4s cubic-bezier(.22,.61,.36,1) .85s}
+  body.xl-entered:not(.xl-goat-off) .xl-year-head{opacity:1;translate:0 0}
+  .xl-year-head::before{content:"";position:absolute;z-index:-1;left:50%;top:50%;width:118%;height:160%;transform:translate(-50%,-50%);background:radial-gradient(ellipse at center,rgba(var(--yr-deep),.78) 0%,rgba(var(--yr-deep),.42) 44%,rgba(var(--yr-deep),0) 72%);filter:blur(3px);pointer-events:none}
+  .xl-year-kicker{display:flex;align-items:center;justify-content:center;gap:clamp(7px,1vw,11px);font-family:"Segoe UI","Microsoft YaHei",sans-serif;font-size:clamp(8.5px,.95vw,10.5px);letter-spacing:.24em;padding-left:.24em;color:rgba(var(--yr-a),.92);text-shadow:0 0 14px rgba(var(--yr-glow),.58),0 2px 9px rgba(0,0,0,.85);white-space:nowrap;opacity:0}
+  body.xl-entered:not(.xl-goat-off) .xl-year-kicker{animation:xlYearTitle 1.5s cubic-bezier(.22,.61,.36,1) .72s both}
+  .xl-year-rule{display:block;height:1px;width:clamp(26px,4.6vw,58px);background:linear-gradient(90deg,transparent,rgba(var(--yr-a),.62));flex:0 0 auto}
+  .xl-year-rule:last-child{background:linear-gradient(270deg,transparent,rgba(var(--yr-a),.62))}
+  .xl-year-sigil{display:block;flex:0 0 auto;width:6px;height:6px;background:rgb(var(--yr-b));box-shadow:0 0 11px rgba(var(--yr-glow),.9)}
+  .xl-year-layer[data-theme="fusion"] .xl-year-sigil{transform:rotate(45deg)}
+  .xl-year-layer[data-theme="wild"] .xl-year-sigil{width:5px;height:5px;border-radius:50%;background:rgb(var(--yr-c));box-shadow:0 0 0 2px rgba(var(--yr-glow),.16),0 0 12px rgba(var(--yr-c),.95)}
+  .xl-year-layer[data-theme="rosegarden"] .xl-year-sigil{width:7px;height:7px;border-radius:50% 0 50% 50%;transform:rotate(-45deg);background:rgb(var(--yr-a))}
+  .xl-year-layer[data-theme="lilygarden"] .xl-year-sigil{width:9px;height:9px;background:rgb(var(--yr-b));clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%)}
+  .xl-year-main{display:flex;align-items:center;justify-content:center;gap:clamp(8px,1.1vw,14px);margin-top:7px;font-family:var(--yr-font);font-size:clamp(15px,1.65vw,22px);font-weight:500;letter-spacing:.3em;padding-left:.3em;color:rgb(var(--yr-b));text-shadow:0 0 22px rgba(var(--yr-glow),.55),0 2px 14px rgba(0,0,0,.9);white-space:nowrap;opacity:0}
+  .xl-year-layer[data-theme="wild"] .xl-year-main{letter-spacing:.24em;padding-left:.24em;font-weight:400}
+  .xl-year-layer[data-theme="rosegarden"] .xl-year-main{letter-spacing:.28em;padding-left:.28em;font-weight:400}
+  .xl-year-layer[data-theme="lilygarden"] .xl-year-main{letter-spacing:.4em;padding-left:.4em;font-weight:400}
+  body.xl-entered:not(.xl-goat-off) .xl-year-main{animation:xlYearTitle 1.7s cubic-bezier(.22,.61,.36,1) 1s both}
+  .xl-year-dot{width:4px;height:4px;flex:0 0 auto;border-radius:50%;background:rgb(var(--yr-a));box-shadow:0 0 9px rgba(var(--yr-glow),.9);margin:0 -2px}
+  @keyframes xlYearTitle{from{opacity:0;transform:translateY(9px);filter:blur(5px)}to{opacity:1;transform:none;filter:blur(0)}}
+
+  .xl-year-plaque{position:absolute;left:50%;bottom:clamp(22px,3.8vh,40px);transform:translateX(-50%) translateY(12px);min-width:224px;max-width:min(330px,84vw);padding:34px 26px 10px;border:1px solid rgba(var(--yr-a),.34);border-radius:14px;background:linear-gradient(180deg,rgba(var(--yr-deep),.82),rgba(var(--yr-deep),.46));box-shadow:0 16px 50px rgba(0,0,0,.46),inset 0 0 0 3px rgba(var(--yr-deep),.42),inset 0 0 26px rgba(var(--yr-glow),.07);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);text-align:center;opacity:0;transition:opacity 1.6s ease 1.1s,transform 1.6s cubic-bezier(.22,.61,.36,1) 1.1s}
+  body.xl-entered:not(.xl-goat-off) .xl-year-plaque{opacity:1;transform:translateX(-50%) translateY(0)}
+  .xl-year-plaque::before,.xl-year-plaque::after{content:"";position:absolute;width:13px;height:13px;border:1px solid rgba(var(--yr-a),.58);pointer-events:none}
+  .xl-year-plaque::before{left:5px;top:5px;border-right:0;border-bottom:0}
+  .xl-year-plaque::after{right:5px;bottom:5px;border-left:0;border-top:0}
+  .xl-year-crest{position:absolute;left:50%;top:-32px;width:64px;height:64px;transform:translateX(-50%);border-radius:50%;display:grid;place-items:center;padding:5px;background:radial-gradient(circle at 50% 42%,rgba(var(--yr-glow),.20) 0%,rgb(var(--yr-deep)) 66%,rgb(var(--yr-deep)) 100%);border:1px solid rgba(var(--yr-a),.48);box-shadow:0 0 0 3px rgb(var(--yr-deep)),0 0 0 4px rgba(var(--yr-a),.22),0 0 26px rgba(var(--yr-glow),.28);animation:xlYearCrest 6.5s ease-in-out infinite}
+  .xl-year-crest svg{width:100%;height:100%;display:block;overflow:visible;filter:drop-shadow(0 0 4px rgba(var(--yr-glow),.5))}
+  @keyframes xlYearCrest{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,-4px)}}
+  .xl-year-plaque-name{font-family:var(--yr-font);font-size:clamp(14px,1.25vw,16px);font-weight:500;letter-spacing:.42em;padding-left:.42em;color:rgb(var(--yr-b));text-shadow:0 0 16px rgba(var(--yr-glow),.55)}
+  .xl-year-layer[data-theme="wild"] .xl-year-plaque-name{letter-spacing:.38em;padding-left:.38em;font-weight:400}
+  .xl-year-layer[data-theme="rosegarden"] .xl-year-plaque-name{font-weight:400}
+  .xl-year-layer[data-theme="lilygarden"] .xl-year-plaque-name{letter-spacing:.5em;padding-left:.5em;font-weight:400}
+  .xl-year-plaque-sub{margin-top:3px;font-family:"Segoe UI","Microsoft YaHei",sans-serif;font-size:9.5px;letter-spacing:.28em;padding-left:.28em;color:rgba(var(--yr-a),.82);opacity:.92;white-space:nowrap}
+
+  .xl-year-crest .c-gold{fill:none;stroke:rgb(var(--yr-a));stroke-linecap:round;stroke-linejoin:round}
+  .xl-year-crest .c-main{stroke-width:9}
+  .xl-year-crest .c-ridge{stroke-width:5.2;opacity:.78}
+  .xl-year-crest .c-face{stroke-width:7.4}
+  .xl-year-crest .c-fine{stroke-width:5.4;opacity:.92}
+  .xl-year-crest .c-cloud{stroke-width:5;opacity:.62}
+  .xl-year-crest .c-line{fill:none;stroke:rgb(var(--yr-a));stroke-linecap:round;stroke-linejoin:round;stroke-width:4.4}
+  .xl-year-crest .c-thin{fill:none;stroke:rgb(var(--yr-b));stroke-linecap:round;stroke-linejoin:round;stroke-width:2.9;opacity:.72}
+  .xl-year-crest .c-ice{fill:none;stroke:rgb(var(--yr-b));stroke-linecap:round;stroke-linejoin:round;stroke-width:3.1;opacity:.58}
+  .xl-year-crest .c-petal{fill:rgba(var(--yr-glow),.16);stroke:rgb(var(--yr-a));stroke-width:3.1;stroke-linejoin:round}
+  .xl-year-crest .c-fill{fill:rgba(var(--yr-glow),.25);stroke:rgb(var(--yr-a));stroke-width:4.2;stroke-linejoin:round}
+  .xl-year-crest .c-star{fill:rgb(var(--yr-b));stroke:none}
+  .xl-year-crest .c-dot{fill:rgb(var(--yr-c));stroke:none}
 
   #goatToggle[aria-pressed="true"]{color:#ffe9b8;background:rgba(var(--xa),.12);box-shadow:inset 0 0 0 1px rgba(var(--xa),.24)}
   #goatToggle[aria-pressed="false"]{opacity:.72}
 
+  .xl-year-layer.xl-year-quick .xl-year-head,.xl-year-layer.xl-year-quick .xl-year-plaque,.xl-year-layer.xl-year-quick .xl-year-mandala{transition-delay:0s !important;transition-duration:.7s !important}
+  .xl-year-layer.xl-year-quick .xl-year-kicker,.xl-year-layer.xl-year-quick .xl-year-main{animation-delay:0s !important;animation-duration:.8s !important}
+
   @media (max-width:760px){
-    .xl-goat-ram{width:clamp(168px,34vw,250px);right:2px;top:50px;opacity:.66}
-    .xl-goat-seal{left:10px;bottom:78px;transform:scale(.82);transform-origin:left bottom}
-    .xl-g-zodiac{margin-top:12px;letter-spacing:.3em;padding-left:.3em}
+    .xl-year-head{top:10px;width:96vw}
+    .xl-year-kicker{font-size:8px;letter-spacing:.16em;padding-left:.16em;gap:6px}
+    .xl-year-rule{width:18px}
+    .xl-year-main{margin-top:5px;font-size:clamp(14px,4vw,17px);gap:8px}
+    .xl-year-plaque{bottom:66px;min-width:210px;max-width:84vw;padding:29px 18px 8px}
+    .xl-year-crest{width:54px;height:54px;top:-27px;padding:4px}
+    .xl-year-plaque-name{font-size:13px;letter-spacing:.34em;padding-left:.34em}
+    .xl-year-plaque-sub{font-size:8.5px;letter-spacing:.2em;padding-left:.2em}
+    .xl-g-zodiac{margin-top:13px;letter-spacing:.28em;padding-left:.28em;gap:8px}
   }
-  @media (max-width:560px){
-    .xl-goat-ram{width:150px;top:48px;opacity:.5}
-    .xl-goat-seal{display:none}
-    .xl-g-zodiac{font-size:9px;gap:8px}
+  @media (max-width:420px){
+    .xl-year-kicker{font-size:7.5px;letter-spacing:.12em;padding-left:.08em}
+    .xl-year-rule{width:12px}
+    .xl-year-sigil{width:5px;height:5px}
+    .xl-year-main{font-size:14px;letter-spacing:.16em !important;padding-left:.16em !important;gap:6px}
+    .xl-year-plaque{bottom:64px;padding:27px 14px 8px;min-width:194px}
+    .xl-year-crest{width:50px;height:50px;top:-25px}
   }
   @media (max-height:620px){
-    .xl-goat-ram{width:min(26vh,260px);top:44px}
-    .xl-goat-seal{bottom:58px;transform:scale(.78);transform-origin:left bottom}
-    .xl-g-zodiac{margin-top:8px}
-    .xl-g-enter{margin-top:22px}
-    .xl-g-hint{margin-top:16px}
+    .xl-year-head{top:5px}
+    .xl-year-kicker{font-size:7.5px}
+    .xl-year-main{margin-top:2px;font-size:14px}
+    .xl-year-plaque{bottom:10px;padding:23px 16px 6px;min-width:190px}
+    .xl-year-crest{width:48px;height:48px;top:-24px}
+    .xl-year-plaque-name{font-size:12px}
+    .xl-year-plaque-sub{font-size:8px;margin-top:1px}
+    .xl-g-zodiac{margin-top:7px}
+    .xl-g-enter{margin-top:20px}
+    .xl-g-hint{margin-top:14px}
   }
   @media (prefers-reduced-motion:reduce){
-    .xl-goat-ram,.xl-goat-ram *{animation:none !important}
+    .xl-year-layer *{animation:none !important}
   }
+
 </style>
 
 <div id="xl-gate" role="dialog" aria-modal="true" aria-label="星烬白蔷 · 入场" tabindex="-1">
@@ -4773,7 +4840,7 @@ if(t==="lily")return io(i,543,789,0,407,.015,0),{cx:543,cy:724,width:1080,height
 <div class="xl-embers" id="xl-embers" aria-hidden="true"></div>
 <canvas id="xl-fx" aria-hidden="true"></canvas>
 <div class="xl-frame" aria-hidden="true"></div>
-<div class="xl-caption" aria-hidden="true">✦ 星 烬 白 蔷 · 丁 未 羊 年 ✦</div>
+<div class="xl-caption" aria-hidden="true">✦ 星 烬 白 蔷 ✦</div>
 
 <div class="xl-backdrop" aria-hidden="true">
   <div class="xl-aurora"></div>
@@ -4793,7 +4860,7 @@ if(t==="lily")return io(i,543,789,0,407,.015,0),{cx:543,cy:724,width:1080,height
       <li><kbd>M</kbd><span>音乐 开 / 关</span></li>
       <li><kbd>F</kbd><span>全屏</span></li>
       <li><kbd>H</kbd><span>打开 / 关闭本指南</span></li>
-      <li><kbd>Y</kbd><span>羊年星图 开 / 关</span></li>
+      <li><kbd>Y</kbd><span>羊年仪典 开 / 关</span></li>
       <li><kbd>轻触画面</kbd><span>触碰星尘，留下一声清音</span></li>
       <li><kbd>小彩蛋</kbd><span>开屏时轻点三下金菱纹，可唤出本指南</span></li>
     </ul>
@@ -5296,7 +5363,7 @@ if(t==="lily")return io(i,543,789,0,407,.015,0),{cx:543,cy:724,width:1080,height
       var sub = gate.querySelector('.xl-g-sub');
       if (sub && BLOOM.sub) sub.textContent = BLOOM.sub;
       var cap = doc.querySelector('.xl-caption');
-      if (cap) cap.textContent = '\u2726 ' + BLOOM.name.split('').join(' ') + ' \u00b7 \u4e01 \u672a \u7f8a \u5e74 \u2726';
+      if (cap) cap.textContent = '\u2726 ' + BLOOM.name.split('').join(' ') + ' \u2726';
       doc.title = '星尘花语 · ' + BLOOM.name;
     } catch (e) {}
   })();
@@ -6301,20 +6368,43 @@ if(t==="lily")return io(i,543,789,0,407,.015,0),{cx:543,cy:724,width:1080,height
 
 
 </script>
-
-<script id="xl-goat-script">
+<script id="xl-year-script">
 /* ============================================================
-   丁未羊年 · 星羊星图
-   1) 右上角金线盘角星羊与祥云
-   2) 左下角「丁未羊年 · 2027」小印章
-   3) Y 键 / 导航按钮随手开关，状态自动记住
+   丁未羊年 · 四象星岁仪典
+   1) 四种花型，四种羊年星灵与仪典风格
+   2) 顶部居中题签 + 环抱花束的中轴星环 + 底部居中宝印
+   3) Y 键 / 导航「羊」字按钮随手开关，状态本地记忆
    ============================================================ */
 (function () {
   'use strict';
 
   var doc = document, root = doc.documentElement, body = doc.body, nav = doc.querySelector('nav');
-  var BLOOM = window.__xbBloom || { name: '星烬白蔷' };
-  var KEY = 'xingjin-bq-goat';
+  var BLOOM = window.__xbBloom || { id: '', name: '星烬白蔷' };
+  var THEMES = {
+    fusion: {
+      name: '金阙星羊',
+      blessing: '金阙呈祥',
+      sigil: '✦'
+    },
+    wild: {
+      name: '青岚灵羊',
+      blessing: '青岚衔瑞',
+      sigil: '•'
+    },
+    rosegarden: {
+      name: '月宫玫羊',
+      blessing: '月满花好',
+      sigil: '❀'
+    },
+    lilygarden: {
+      name: '霜晶雪羊',
+      blessing: '霜华岁安',
+      sigil: '❄'
+    }
+  };
+  var key = THEMES[BLOOM.id] ? BLOOM.id : 'fusion';
+  var theme = THEMES[key];
+  var KEY = 'xingjin-bq-year-v2';
   var state = true;
 
   try {
@@ -6324,11 +6414,16 @@ if(t==="lily")return io(i,543,789,0,407,.015,0),{cx:543,cy:724,width:1080,height
     else state = localStorage.getItem(KEY) !== 'off';
   } catch (e) {}
 
+  /* ---------------- 基础绘图工具 ---------------- */
   function fmt(v) { return (Math.round(v * 10) / 10).toString(); }
-  function polar(r, a) { return [220 + Math.cos(a) * r, 220 + Math.sin(a) * r]; }
-  function ringStar(x, y, r, cls, delay) {
-    var ri = r * 0.2;
-    var d = 'M' + fmt(x) + ' ' + fmt(y - r) +
+  function pt(r, a, cx, cy) {
+    cx = cx === undefined ? 500 : cx;
+    cy = cy === undefined ? 500 : cy;
+    return [cx + Math.cos(a) * r, cy + Math.sin(a) * r];
+  }
+  function starD(x, y, r, inner) {
+    var ri = r * (inner || 0.19);
+    return 'M' + fmt(x) + ' ' + fmt(y - r) +
       'L' + fmt(x + ri) + ' ' + fmt(y - ri) +
       'L' + fmt(x + r) + ' ' + fmt(y) +
       'L' + fmt(x + ri) + ' ' + fmt(y + ri) +
@@ -6336,112 +6431,342 @@ if(t==="lily")return io(i,543,789,0,407,.015,0),{cx:543,cy:724,width:1080,height
       'L' + fmt(x - ri) + ' ' + fmt(y + ri) +
       'L' + fmt(x - r) + ' ' + fmt(y) +
       'L' + fmt(x - ri) + ' ' + fmt(y - ri) + 'Z';
-    return '<path class="z-spark ' + (cls || '') + '" d="' + d + '"' +
+  }
+  function spark(x, y, r, cls, delay) {
+    return '<path class="' + (cls || 'm-star') + '" d="' + starD(x, y, r) + '"' +
       (delay ? ' style="animation-delay:' + delay + 's"' : '') + '/>';
   }
-  function ringDot(x, y, r, delay) {
-    return '<circle class="z-star z-twinkle" cx="' + fmt(x) + '" cy="' + fmt(y) + '" r="' + r + '"' +
+  function dot(x, y, r, cls, delay) {
+    return '<circle class="' + (cls || 'm-dot') + '" cx="' + fmt(x) + '" cy="' + fmt(y) + '" r="' + r + '"' +
       (delay ? ' style="animation-delay:' + delay + 's"' : '') + '/>';
   }
-
-  /* 左侧盘角，右侧用镜像补齐 */
-  var hornPaths = [
-    ['z-main', 'M176 154 C146 109 101 84 69 96 C29 111 14 160 30 204 C46 249 94 276 134 266 C166 258 188 226 176 197 C166 173 136 167 117 184 C100 199 105 224 124 233 C136 239 149 235 154 224'],
-    ['z-ridge', 'M158 142 C135 113 104 98 79 104'],
-    ['z-ridge', 'M139 142 C111 124 80 132 60 159'],
-    ['z-ridge', 'M49 173 C37 201 44 226 60 246'],
-    ['z-ridge', 'M76 262 C104 276 141 266 160 243'],
-    ['z-ridge', 'M160 211 C144 194 122 198 112 214'],
-    ['z-ridge', 'M44 142 C52 126 63 115 76 108']
-  ];
-  var hornMarkup = hornPaths.map(function (p) {
-    return '<path class="z-gold ' + p[0] + '" d="' + p[1] + '"/>';
-  }).join('');
-
-  var faceMarkup = [
-    '<path class="z-gold z-face" d="M178 150 C192 161 205 170 220 184 C235 170 248 161 262 150 C270 182 268 215 251 245 C240 265 232 288 220 322 C208 288 200 265 189 245 C172 215 170 182 178 150 Z"/>',
-    '<path class="z-gold z-fine" d="M183 173 C166 157 139 160 124 177 C139 190 163 194 187 186"/>',
-    '<path class="z-gold z-fine" d="M257 173 C274 157 301 160 316 177 C301 190 277 194 253 186"/>',
-    '<path class="z-gem" d="M220 190 L226 201 L220 212 L214 201 Z"/>',
-    '<path class="z-gold z-fine" d="M188 219 Q196 210 204 219 M236 219 Q244 210 252 219"/>',
-    '<path class="z-gold z-fine" d="M213 275 Q220 280 227 275 Q225 287 220 289 Q215 287 213 275 Z M220 289 L220 297 M212 302 Q220 307 228 302"/>',
-    '<path class="z-gold z-ridge" d="M185 244 C176 247 174 257 181 263 M193 252 C185 257 185 267 192 272"/>',
-    '<path class="z-gold z-ridge" d="M255 244 C264 247 266 257 259 263 M247 252 C255 257 255 267 248 272"/>',
-    '<path class="z-gold z-fine" d="M220 322 L220 332"/>',
-    '<circle class="z-gold z-fine" cx="220" cy="337" r="4.6"/>',
-    '<path class="z-gold z-fine" d="M220 342 L220 350"/>'
-  ].join('');
-
-  var cloudMarkup = [
-    'M78 382 C80 365 99 358 112 367 C118 346 150 341 164 360 C173 352 186 352 195 360 C201 355 210 356 216 363 Q220 357 224 363',
-    'M78 382 C67 377 67 362 79 357 C89 353 98 361 95 369 C93 375 87 377 83 374',
-    'M131 367 C123 363 123 351 132 347 C140 344 147 350 145 357'
-  ].map(function (d) { return '<path class="z-cloud" d="' + d + '"/>'; }).join('');
-
-  var svg = '<svg class="xl-goat-ram" viewBox="0 0 440 440" aria-hidden="true" focusable="false">' +
-    '<defs>' +
-      '<radialGradient id="zGlow" cx="50%" cy="48%" r="52%">' +
-        '<stop offset="0" stop-color="#ffe9bd" stop-opacity=".18"/>' +
-        '<stop offset=".56" stop-color="#9ec5ff" stop-opacity=".06"/>' +
-        '<stop offset="1" stop-color="#9ec5ff" stop-opacity="0"/>' +
-      '</radialGradient>' +
-      '<linearGradient id="zGold" x1="0" y1="0" x2="1" y2="1">' +
-        '<stop offset="0" stop-color="#fff7dd"/>' +
-        '<stop offset=".48" stop-color="#efd196"/>' +
-        '<stop offset="1" stop-color="#c5a05e"/>' +
-      '</linearGradient>' +
-    '</defs>' +
-    '<circle class="z-glow" cx="220" cy="220" r="186" fill="url(#zGlow)"/>' +
-    '<g class="z-orbit">' +
-      '<circle class="z-ring" cx="220" cy="220" r="203" stroke-width="1" stroke-dasharray="2 13" opacity=".62"/>' +
-      '<circle class="z-ring" cx="220" cy="220" r="185" stroke-width=".8" opacity=".22"/>';
-
-  for (var ti = 0; ti < 24; ti++) {
-    var ta = ti * Math.PI / 12;
-    var tr1 = ti % 2 ? 200 : 196;
-    var tr2 = ti % 6 === 0 ? 212 : 208;
-    var p1 = polar(tr1, ta), p2 = polar(tr2, ta);
-    svg += '<path class="z-ring z-tick" d="M' + fmt(p1[0]) + ' ' + fmt(p1[1]) + 'L' + fmt(p2[0]) + ' ' + fmt(p2[1]) + '"/>';
+  function lineD(a, b) {
+    return 'M' + fmt(a[0]) + ' ' + fmt(a[1]) + 'L' + fmt(b[0]) + ' ' + fmt(b[1]);
   }
-  svg += ringStar(220, 17, 7, 'z-twinkle', 0) +
-    ringStar(423, 220, 5, 'z-twinkle', 1.1) +
-    ringStar(220, 423, 5, 'z-twinkle', 2.3) +
-    ringStar(17, 220, 5, 'z-twinkle', 3.2) +
-    '</g><g class="z-clouds">' + cloudMarkup +
-      '<g transform="translate(440 0) scale(-1 1)">' + cloudMarkup + '</g>' +
-    '</g><g class="z-float">' + hornMarkup +
-      '<g transform="translate(440 0) scale(-1 1)">' + hornMarkup + '</g>' +
-      faceMarkup +
-    '</g><g class="z-stars">';
-
-  var starPts = [
-    [176, 154, 2.1], [122, 109, 1.7], [69, 96, 2.4], [32, 145, 1.6],
-    [30, 204, 2.1], [68, 252, 1.8], [124, 268, 2.2], [164, 246, 1.6],
-    [177, 207, 1.8], [139, 174, 1.6], [110, 204, 1.6], [132, 234, 1.7]
-  ];
-  for (var si = 0; si < starPts.length; si++) {
-    var sp = starPts[si], dly = ((si * 0.37) % 4.6).toFixed(2);
-    svg += ringDot(sp[0], sp[1], sp[2], dly);
-    svg += ringDot(440 - sp[0], sp[1], sp[2], ((Number(dly) + 1.7) % 4.6).toFixed(2));
+  function svgOpen(viewBox, cls) {
+    return '<svg' + (cls ? ' class="' + cls + '"' : '') + ' viewBox="' + viewBox + '" aria-hidden="true" focusable="false">';
   }
-  svg += ringStar(69, 96, 6, 'z-twinkle', .2) + ringStar(371, 96, 6, 'z-twinkle', 1.4) +
-    ringStar(30, 204, 5, 'z-twinkle', 2.1) + ringStar(410, 204, 5, 'z-twinkle', .8) +
-    ringStar(124, 268, 5, 'z-twinkle', 1.1) + ringStar(316, 268, 5, 'z-twinkle', 2.8) +
-    ringStar(220, 201, 4.8, 'z-twinkle', .5) +
-    '</g></svg>';
+
+  /* ---------------- 四种仪典星环 ---------------- */
+  function buildFusionMandala() {
+    var s = svgOpen('0 0 1000 1000', 'xl-year-mandala');
+    s += '<g class="m-spin-r" style="--dur:250s">' +
+      '<circle class="m-line" cx="500" cy="500" r="486" stroke-width="1.1" stroke-dasharray="2 15" opacity=".56"/>' +
+      '<circle class="m-line" cx="500" cy="500" r="475" stroke-width=".75" opacity=".20"/>' +
+      '</g><g class="m-spin" style="--dur:180s">' +
+      '<circle class="m-line" cx="500" cy="500" r="464" stroke-width="1.35" opacity=".46"/>' +
+      '<circle class="m-line" cx="500" cy="500" r="438" stroke-width=".9" opacity=".24" stroke-dasharray="74 56 10 56"/>';
+    for (var i = 0; i < 24; i++) {
+      var a = i * Math.PI / 12;
+      var p1 = pt(i % 2 ? 458 : 462, a), p2 = pt(i % 6 === 0 ? 481 : 472, a);
+      s += '<path class="' + (i % 6 === 0 ? 'm-gold' : 'm-line') + '" d="' + lineD(p1, p2) + '" stroke-width="' + (i % 6 === 0 ? 1.5 : 1) + '" opacity="' + (i % 6 === 0 ? .72 : .36) + '"/>';
+    }
+    for (var j = 0; j < 12; j++) {
+      var ja = -Math.PI / 2 + j * Math.PI / 6;
+      var jp = pt(443, ja);
+      s += spark(jp[0], jp[1], j % 3 === 0 ? 7.5 : 4.3, 'm-star m-twinkle', ((j * .39) % 4.8).toFixed(2));
+    }
+    s += '</g><g class="m-breathe">';
+    var cloud = '<path class="m-line" stroke-width="1.25" opacity=".52" d="M0 38 C7 23 24 21 34 30 C39 10 65 6 78 24 C88 15 105 18 111 30 C121 23 135 27 142 40 M0 38 C-10 33 -10 20 0 15 C9 11 17 18 14 26 C12 32 7 34 3 31"/>';
+    s += '<g transform="translate(94 186)">' + cloud + '</g><g transform="translate(906 186) scale(-1 1)">' + cloud + '</g>';
+    s += '</g>';
+    for (var k = 0; k < 10; k++) {
+      var ka = k * Math.PI * 2 / 10 + .31;
+      var kp = pt(488 + (k % 3) * 4, ka);
+      s += spark(kp[0], kp[1], 3.6 + (k % 3) * 1.5, 'm-star m-twinkle', ((k * .53) % 4.8).toFixed(2));
+    }
+    return s + '</svg>';
+  }
+
+  function wavyRing(r, amp, freq, phase) {
+    var out = [];
+    for (var i = 0; i <= 180; i++) {
+      var a = i / 180 * Math.PI * 2;
+      var rr = r + amp * Math.sin(a * freq + phase) + amp * .34 * Math.sin(a * freq * 2 + phase * 1.7);
+      var p = pt(rr, a);
+      out.push(fmt(p[0]) + ' ' + fmt(p[1]));
+    }
+    return 'M' + out.join('L') + 'Z';
+  }
+
+  function buildWildMandala() {
+    var s = svgOpen('0 0 1000 1000', 'xl-year-mandala');
+    s += '<g class="m-spin" style="--dur:230s">' +
+      '<path class="m-line" d="' + wavyRing(464, 9.5, 8, .4) + '" stroke-width="1.55" opacity=".54"/>' +
+      '<path class="m-soft" d="' + wavyRing(438, 6.5, 12, 1.3) + '" stroke-width="1" opacity=".30" stroke-dasharray="48 22"/>' +
+      '<circle class="m-gold" cx="500" cy="500" r="488" stroke-width="1.05" stroke-dasharray="1.5 14" opacity=".58"/>' +
+      '<ellipse class="m-soft" cx="500" cy="500" rx="486" ry="444" stroke-width=".9" opacity=".20" stroke-dasharray="2 14" transform="rotate(22 500 500)"/>' +
+      '<ellipse class="m-soft" cx="500" cy="500" rx="444" ry="486" stroke-width=".9" opacity=".20" stroke-dasharray="2 14" transform="rotate(-22 500 500)"/>';
+    var leaf = '<path class="m-leaf" d="M0 0 C-7 -11 -8 -23 0 -35 C8 -23 7 -11 0 0 Z"/>';
+    for (var i = 0; i < 12; i++) {
+      var a = i * Math.PI / 6 + .18;
+      var rr = 466 + 9 * Math.sin(a * 8 + .4);
+      var p = pt(rr, a);
+      var deg = a * 180 / Math.PI + 90 + (i % 2 ? 10 : -10);
+      s += '<g transform="translate(' + fmt(p[0]) + ' ' + fmt(p[1]) + ') rotate(' + fmt(deg) + ') scale(' + (i % 3 === 0 ? 1.15 : .88) + ')">' + leaf + '</g>';
+    }
+    for (var j = 0; j < 26; j++) {
+      var ja = j * 2.39996 + .4;
+      var jr = 450 + ((j * 37) % 44);
+      var jp = pt(jr, ja);
+      var gold = j % 4 === 0;
+      s += dot(jp[0], jp[1], 1.4 + (j % 4) * .55, (gold ? 'm-dot' : 'm-star') + ' m-twinkle', ((j * .43) % 4.8).toFixed(2));
+    }
+    s += '</g>';
+    for (var k = 0; k < 8; k++) {
+      var ka = k * Math.PI / 4 + .26;
+      var kp = pt(492, ka);
+      s += spark(kp[0], kp[1], k % 2 ? 4.2 : 6.2, 'm-star m-twinkle', ((k * .6) % 4.8).toFixed(2));
+    }
+    return s + '</svg>';
+  }
+
+  function buildRoseMandala() {
+    var s = svgOpen('0 0 1000 1000', 'xl-year-mandala');
+    s += '<g class="m-spin" style="--dur:280s">' +
+      '<circle class="m-line" cx="500" cy="500" r="474" stroke-width="1.1" opacity=".42"/>' +
+      '<circle class="m-soft" cx="500" cy="500" r="444" stroke-width=".9" opacity=".22"/>';
+    for (var i = 0; i < 20; i++) {
+      var a0 = i * Math.PI / 10, a1 = a0 + Math.PI / 10, am = (a0 + a1) / 2;
+      var p0 = pt(446, a0), p1 = pt(446, a1), qc = pt(485, am), qi = pt(459, am);
+      s += '<path class="m-petal" d="M' + fmt(p0[0]) + ' ' + fmt(p0[1]) + ' Q' + fmt(qc[0]) + ' ' + fmt(qc[1]) + ' ' + fmt(p1[0]) + ' ' + fmt(p1[1]) + ' Q' + fmt(qi[0]) + ' ' + fmt(qi[1]) + ' ' + fmt(p0[0]) + ' ' + fmt(p0[1]) + 'Z"/>';
+    }
+    for (var j = 0; j < 12; j++) {
+      var ja = -Math.PI / 2 + j * Math.PI / 6;
+      var jp = pt(432, ja);
+      s += spark(jp[0], jp[1], j % 3 === 0 ? 7 : 4.2, 'm-star m-twinkle', ((j * .41) % 4.8).toFixed(2));
+    }
+    s += '</g><g class="m-spin-r" style="--dur:320s">' +
+      '<circle class="m-gold" cx="500" cy="500" r="490" stroke-width=".95" stroke-dasharray="1 13" opacity=".48"/>' +
+      '<circle class="m-soft" cx="500" cy="500" r="486" stroke-width=".8" stroke-dasharray="34 28 6 28" opacity=".22"/>';
+    var petal = '<path class="m-petal" d="M0 0 C7 -5 14 -4 18 2 C12 8 5 8 0 0 Z"/>';
+    for (var k = 0; k < 12; k++) {
+      var ka = k * Math.PI / 6 + .24;
+      var kp = pt(470 + (k % 3) * 7, ka);
+      var deg = ka * 180 / Math.PI + 66 + (k % 2 ? 28 : -24);
+      s += '<g transform="translate(' + fmt(kp[0]) + ' ' + fmt(kp[1]) + ') rotate(' + fmt(deg) + ') scale(' + (k % 3 === 0 ? 1.15 : .88) + ')">' + petal + '</g>';
+    }
+    s += '</g>';
+    return s + '</svg>';
+  }
+
+  function hexPoints(r, start) {
+    var pts = [];
+    for (var i = 0; i < 6; i++) {
+      var p = pt(r, start + i * Math.PI / 3);
+      pts.push(fmt(p[0]) + ',' + fmt(p[1]));
+    }
+    return pts.join(' ');
+  }
+
+  function buildLilyMandala() {
+    var s = svgOpen('0 0 1000 1000', 'xl-year-mandala');
+    s += '<g class="m-spin" style="--dur:260s">' +
+      '<circle class="m-line" cx="500" cy="500" r="484" stroke-width="1.05" opacity=".52" stroke-dasharray="2 12"/>' +
+      '<circle class="m-soft" cx="500" cy="500" r="454" stroke-width="1.1" opacity=".40"/>' +
+      '<polygon class="m-line" points="' + hexPoints(476, -Math.PI / 2) + '" stroke-width="1.35" opacity=".54"/>' +
+      '<polygon class="m-soft" points="' + hexPoints(440, -Math.PI / 2 + Math.PI / 6) + '" stroke-width="1" opacity=".30" stroke-dasharray="18 12"/>';
+    for (var i = 0; i < 6; i++) {
+      var a = -Math.PI / 2 + i * Math.PI / 3;
+      var p0 = pt(424, a), p1 = pt(488, a);
+      s += '<path class="m-line" d="' + lineD(p0, p1) + '" stroke-width="2" opacity=".74"/>';
+      var branches = [[456, 20, 13], [474, 14, 12]];
+      for (var b = 0; b < branches.length; b++) {
+        var br = branches[b];
+        var bp0 = pt(br[0], a);
+        for (var side = -1; side <= 1; side += 2) {
+          var bp1 = pt(br[0] + br[1], a + side * br[2] * Math.PI / 180);
+          s += '<path class="m-line" d="' + lineD(bp0, bp1) + '" stroke-width="1.25" opacity=".58"/>';
+        }
+      }
+      var tip = pt(492, a);
+      s += spark(tip[0], tip[1], i % 2 ? 6.6 : 8.4, 'm-star m-twinkle', ((i * .55) % 4.8).toFixed(2));
+    }
+    s += '</g><g class="m-spin-r" style="--dur:330s">' +
+      '<polygon class="m-gold" points="' + hexPoints(424, -Math.PI / 2 + Math.PI / 6) + '" stroke-width="1" opacity=".30" stroke-dasharray="16 14"/>' +
+      '<circle class="m-gold" cx="500" cy="500" r="494" stroke-width="1" stroke-dasharray="36 22 4 22" opacity=".46"/>';
+    for (var j = 0; j < 12; j++) {
+      var ja = -Math.PI / 2 + j * Math.PI / 6 + Math.PI / 12;
+      var jp = pt(464, ja);
+      if (j % 2 === 0) s += spark(jp[0], jp[1], 5.2, 'm-star m-twinkle', ((j * .47) % 4.8).toFixed(2));
+      else s += dot(jp[0], jp[1], 2.2, 'm-dot m-twinkle', ((j * .47) % 4.8).toFixed(2));
+    }
+    s += '</g>';
+    return s + '</svg>';
+  }
+
+  var MANDALAS = {
+    fusion: buildFusionMandala,
+    wild: buildWildMandala,
+    rosegarden: buildRoseMandala,
+    lilygarden: buildLilyMandala
+  };
+
+  /* ---------------- 四枚仪典宝印星灵 ---------------- */
+  var HORN_PATHS = [
+    ['c-main', 'M176 154 C146 109 101 84 69 96 C29 111 14 160 30 204 C46 249 94 276 134 266 C166 258 188 226 176 197 C166 173 136 167 117 184 C100 199 105 224 124 233 C136 239 149 235 154 224'],
+    ['c-ridge', 'M158 142 C135 113 104 98 79 104'],
+    ['c-ridge', 'M139 142 C111 124 80 132 60 159'],
+    ['c-ridge', 'M49 173 C37 201 44 226 60 246'],
+    ['c-ridge', 'M76 262 C104 276 141 266 160 243'],
+    ['c-ridge', 'M160 211 C144 194 122 198 112 214']
+  ];
+  var FACE_PATHS = [
+    ['c-face', 'M178 150 C192 161 205 170 220 184 C235 170 248 161 262 150 C270 182 268 215 251 245 C240 265 232 288 220 322 C208 288 200 265 189 245 C172 215 170 182 178 150 Z'],
+    ['c-fine', 'M183 173 C166 157 139 160 124 177 C139 190 163 194 187 186'],
+    ['c-fine', 'M257 173 C274 157 301 160 316 177 C301 190 277 194 253 186'],
+    ['c-fine', 'M188 219 Q196 210 204 219 M236 219 Q244 210 252 219'],
+    ['c-fine', 'M213 275 Q220 280 227 275 Q225 287 220 289 Q215 287 213 275 Z M220 289 L220 297 M212 302 Q220 307 228 302'],
+    ['c-fine', 'M220 322 L220 332']
+  ];
+
+  function buildFusionCrest() {
+    var s = svgOpen('0 0 440 440');
+    var hp = HORN_PATHS.map(function (p) {
+      return '<path class="c-gold ' + p[0] + '" d="' + p[1] + '"/>';
+    }).join('');
+    s += '<g>' + hp + '<g transform="translate(440 0) scale(-1 1)">' + hp + '</g>';
+    s += FACE_PATHS.map(function (p) {
+      return '<path class="c-gold ' + p[0] + '" d="' + p[1] + '"/>';
+    }).join('');
+    s += '<circle class="c-gold c-fine" cx="220" cy="337" r="4.6"/>';
+    s += '<path class="c-gold c-cloud" d="M132 392 C142 377 162 377 174 388 C182 370 216 368 228 386 C236 378 252 379 262 390 C270 379 286 376 298 382 C306 376 316 378 322 388"/>';
+    s += '<path class="c-fill" d="M220 190 L226 201 L220 212 L214 201 Z"/>';
+    var stars = [[176, 154, 9], [122, 109, 7], [69, 96, 11], [32, 145, 7], [30, 204, 9], [68, 252, 8], [124, 268, 10], [164, 246, 7], [139, 174, 7], [110, 204, 7], [132, 234, 7]];
+    for (var i = 0; i < stars.length; i++) {
+      var st = stars[i];
+      s += dot(st[0], st[1], st[2], 'c-star');
+      s += dot(440 - st[0], st[1], st[2], 'c-star');
+    }
+    s += '</g></svg>';
+    return s;
+  }
+
+  function buildWildCrest() {
+    var s = svgOpen('0 0 240 240');
+    var P = {
+      A: [112, 112], B: [140, 99], C: [170, 104], D: [192, 121], E: [181, 144], F: [153, 152], G: [123, 145], H: [105, 129],
+      N: [105, 104], P: [92, 84], S: [66, 98], J: [81, 111], T: [98, 118],
+      F1a: [100, 164], F1b: [77, 177], F2a: [82, 149], F2b: [59, 158],
+      B1a: [202, 162], B1b: [225, 170], B2a: [171, 173], B2b: [194, 184],
+      TA: [213, 108], TB: [222, 95]
+    };
+    s += '<circle class="c-thin" cx="120" cy="120" r="112" stroke-dasharray="1.5 9"/>';
+    var links = [
+      ['A', 'B'], ['B', 'C'], ['C', 'D'], ['D', 'E'], ['E', 'F'], ['F', 'G'], ['G', 'H'], ['H', 'A'],
+      ['N', 'A'], ['N', 'P'], ['P', 'S'], ['S', 'J'], ['J', 'T'], ['T', 'N'], ['T', 'H'],
+      ['G', 'F1a'], ['F1a', 'F1b'], ['H', 'F2a'], ['F2a', 'F2b'],
+      ['E', 'B1a'], ['B1a', 'B1b'], ['F', 'B2a'], ['B2a', 'B2b'],
+      ['D', 'TA'], ['TA', 'TB']
+    ];
+    var paths = [];
+    for (var i = 0; i < links.length; i++) paths.push(lineD(P[links[i][0]], P[links[i][1]]));
+    s += '<path class="c-line" d="' + paths.join(' ') + '"/>';
+    s += '<path class="c-gold c-main" style="stroke-width:5.3" d="M92 84 C86 62 104 48 124 54 C141 59 146 77 135 87 C125 95 111 88 114 77 C116 69 125 68 129 74"/>';
+    s += '<path class="c-thin" d="M54 194 Q88 202 122 196 M140 203 Q164 208 188 203"/>';
+    var nodes = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'N', 'P', 'S', 'J', 'T', 'F1a', 'F1b', 'F2a', 'F2b', 'B1a', 'B1b', 'B2a', 'B2b', 'TA', 'TB'];
+    for (var j = 0; j < nodes.length; j++) {
+      var n = P[nodes[j]];
+      var big = nodes[j] === 'A' || nodes[j] === 'D' || nodes[j] === 'TB';
+      s += dot(n[0], n[1], big ? 6 : 4.2, 'c-star');
+    }
+    s += spark(126, 59, 9.5, 'c-star', 0) + spark(164, 123, 7.5, 'c-dot', 0);
+    s += dot(56, 74, 3.4, 'c-dot') + dot(206, 66, 2.8, 'c-dot') + dot(222, 142, 2.4, 'c-dot') + dot(44, 118, 2.6, 'c-dot') + dot(184, 46, 2.2, 'c-dot');
+    return s + '</svg>';
+  }
+
+  function buildRoseCrest() {
+    var s = svgOpen('0 0 240 240');
+    var horn = '<path class="c-line" style="stroke-width:4.8" d="M98 96 C90 68 62 48 37 60 C12 73 10 108 31 132 C52 156 89 153 105 129 C115 114 105 97 88 97 C75 97 68 108 74 119 C79 128 92 127 96 117"/>' +
+      '<path class="c-gold c-ridge" style="stroke-width:3.3;opacity:.72" d="M91 81 C76 63 55 65 45 82 C34 103 47 126 70 134"/>';
+    s += '<g>' + horn + '</g><g transform="translate(240 0) scale(-1 1)">' + horn + '</g>';
+    var rose = [
+      '<path class="c-line" d="M120 84 C138 82 152 96 150 113 C148 131 130 143 113 139 C94 135 85 119 92 105 C99 92 116 88 128 95 C141 102 143 118 133 127 C125 135 111 132 107 122 C104 114 110 106 118 107 C124 108 127 113 123 118"/>',
+      '<path class="c-gold c-ridge" style="stroke-width:3.4;opacity:.8" d="M91 113 C76 104 70 84 82 70 C93 58 109 63 112 78"/>',
+      '<path class="c-gold c-ridge" style="stroke-width:3.4;opacity:.8" d="M149 113 C164 104 170 84 158 70 C147 58 131 63 128 78"/>',
+      '<path class="c-gold c-ridge" style="stroke-width:3.4;opacity:.8" d="M101 141 C96 156 106 168 120 168 C134 168 144 156 139 141"/>',
+      '<path class="c-petal" d="M74 173 C66 162 76 150 88 156 C95 159 96 167 91 173 C86 178 78 178 74 173 Z"/>',
+      '<path class="c-petal" d="M166 173 C174 162 164 150 152 156 C145 159 144 167 149 173 C154 178 162 178 166 173 Z"/>'
+    ];
+    s += rose.join('');
+    var pts = [[98, 96, 5.2], [72, 61, 4.2], [37, 60, 5.2], [13, 95, 4.2], [29, 128, 4.6], [60, 150, 4.2], [96, 136, 4.4], [111, 117, 4.2]];
+    for (var i = 0; i < pts.length; i++) {
+      var p = pts[i];
+      s += dot(p[0], p[1], p[2], 'c-star');
+      s += dot(240 - p[0], p[1], p[2], 'c-star');
+    }
+    s += spark(120, 47, 8.5, 'c-star', 0) + dot(108, 57, 2.8, 'c-dot') + dot(132, 57, 2.8, 'c-dot') + dot(120, 112, 2.3, 'c-dot');
+    return s + '</svg>';
+  }
+
+  function buildLilyCrest() {
+    var s = svgOpen('0 0 240 240');
+    for (var i = 0; i < 6; i++) {
+      s += '<g transform="rotate(' + (i * 60) + ' 120 120)">' +
+        '<path class="c-ice" d="M120 94 V18 M120 48 L107 34 M120 48 L133 34 M120 64 L110 54 M120 64 L130 54"/>' +
+        '<path class="c-ice" d="M120 12 L125 18 L120 24 L115 18 Z"/>' +
+        '</g>';
+    }
+    s += '<circle class="c-thin" cx="120" cy="120" r="108" stroke-dasharray="2 8" opacity=".42"/>';
+    var horn = '<path class="c-gold c-main" style="stroke-width:4.7" d="M108 101 L92 75 L66 64 L42 78 L34 104 L48 128 L74 136 L94 124 L99 107 L86 99 L72 105 L70 117 L79 121"/>' +
+      '<path class="c-gold c-ridge" style="stroke-width:2.9;opacity:.58" d="M88 84 L68 77 L52 88 L47 104 L58 118 L76 122"/>';
+    s += horn + '<g transform="translate(240 0) scale(-1 1)">' + horn + '</g>';
+    s += '<path class="c-fill" d="M120 93 L133 115 L126 145 L120 159 L114 145 L107 115 Z"/>';
+    s += '<path class="c-gold c-fine" style="stroke-width:3.5" d="M111 121 L116 123 M129 121 L124 123 M116 144 L120 150 L124 144"/>';
+    s += '<path class="c-gold c-fine" style="stroke-width:3.2" d="M120 165 L125 171 L120 177 L115 171 Z"/>';
+    s += dot(120, 84, 4, 'c-star') + dot(82, 68, 3.5, 'c-star') + dot(158, 68, 3.5, 'c-star');
+    return s + '</svg>';
+  }
+
+  var CRESTS = {
+    fusion: buildFusionCrest,
+    wild: buildWildCrest,
+    rosegarden: buildRoseCrest,
+    lilygarden: buildLilyCrest
+  };
+
+  /* ---------------- 组装仪典层 ---------------- */
+  var mandala = (MANDALAS[key] || MANDALAS.fusion)();
+  var crest = (CRESTS[key] || CRESTS.fusion)();
 
   var overlay = doc.createElement('div');
-  overlay.id = 'xl-goat';
-  overlay.className = 'xl-goat-wrap';
+  overlay.id = 'xl-year';
+  overlay.className = 'xl-year-layer';
+  overlay.setAttribute('data-theme', key);
   overlay.setAttribute('aria-hidden', 'true');
-  overlay.innerHTML = svg +
-    '<div class="xl-goat-seal">' +
-      '<span class="xl-goat-seal-glyph">羊</span>' +
-      '<span class="xl-goat-seal-text">丁未羊年</span>' +
-      '<span class="xl-goat-seal-year">2027</span>' +
+  overlay.innerHTML =
+    '<div class="xl-year-glow"></div>' +
+    mandala +
+    '<div class="xl-year-head">' +
+      '<div class="xl-year-kicker">' +
+        '<span class="xl-year-rule"></span>' +
+        '<span class="xl-year-sigil" aria-hidden="true"></span>' +
+        '<span class="xl-year-kicker-text">' + theme.name + ' · 丁未羊年 · 2027</span>' +
+        '<span class="xl-year-sigil" aria-hidden="true"></span>' +
+        '<span class="xl-year-rule"></span>' +
+      '</div>' +
+      '<div class="xl-year-main">' +
+        '<span class="xl-year-bloom">' + (BLOOM.name || '星烬白蔷') + '</span>' +
+        '<span class="xl-year-dot" aria-hidden="true"></span>' +
+        '<span class="xl-year-bless">' + theme.blessing + '</span>' +
+      '</div>' +
+    '</div>' +
+    '<div class="xl-year-plaque">' +
+      '<div class="xl-year-crest">' + crest + '</div>' +
+      '<div class="xl-year-plaque-name">' + theme.name + '</div>' +
+      '<div class="xl-year-plaque-sub">丁未羊年 · 2027</div>' +
     '</div>';
   body.appendChild(overlay);
 
+  /* 开屏题签也随花型换成各自的星灵名 */
+  try {
+    var badgeText = doc.querySelector('.xl-g-zodiac span:nth-child(2)');
+    if (badgeText) badgeText.textContent = theme.name.split('').join(' ') + ' \u00b7 \u4e01 \u672a \u00b7 2 0 2 7';
+    var badge = doc.querySelector('.xl-g-zodiac');
+    if (badge) badge.setAttribute('aria-label', theme.name + '，2027');
+  } catch (e) {}
+
+  /* 导航栏「羊」字开关 */
   var btn = null;
   if (nav) {
     btn = doc.createElement('button');
@@ -6455,23 +6780,18 @@ if(t==="lily")return io(i,543,789,0,407,.015,0),{cx:543,cy:724,width:1080,height
     });
   }
 
-  var cap = doc.querySelector('.xl-caption');
-  function setCaption(on) {
-    if (!cap) return;
-    var name = BLOOM.name || '星烬白蔷';
-    cap.textContent = '\u2726 ' + name.split('').join(' ') + (on ? ' \u00b7 \u4e01 \u672a \u7f8a \u5e74' : '') + ' \u2726';
-  }
   function apply(next, save) {
     state = !!next;
     root.setAttribute('data-goat', state ? 'on' : 'off');
     body.classList.toggle('xl-goat-off', !state);
     if (btn) {
       btn.setAttribute('aria-pressed', String(state));
-      btn.setAttribute('aria-label', state ? '关闭羊年星图' : '打开羊年星图');
-      btn.title = state ? '羊年星图：开（Y）' : '羊年星图：关（Y）';
+      btn.setAttribute('aria-label', state ? '关闭羊年仪典' : '打开羊年仪典');
+      btn.title = state ? '羊年仪典：开（Y）' : '羊年仪典：关（Y）';
     }
-    setCaption(state);
+    doc.title = '星尘花语 · ' + (BLOOM.name || '星烬白蔷') + (state ? ' · 丁未羊年' : '');
     if (save) {
+      overlay.classList.add('xl-year-quick');
       overlay.style.transition = state
         ? 'opacity .65s ease'
         : 'opacity .55s ease, visibility 0s linear .55s';
@@ -6491,7 +6811,10 @@ if(t==="lily")return io(i,543,789,0,407,.015,0),{cx:543,cy:724,width:1080,height
 
   window.__xbGoat = {
     state: function () { return state; },
-    toggle: function () { apply(!state, true); }
+    toggle: function () { apply(!state, true); },
+    theme: key,
+    title: theme.name,
+    blessing: theme.blessing
   };
 })();
 
