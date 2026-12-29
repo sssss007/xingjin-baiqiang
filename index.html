@@ -4928,6 +4928,13 @@ if(t==="lily")return io(i,543,789,0,407,.015,0),{cx:543,cy:724,width:1080,height
     .xl-aries-progress{margin-top:8px}
     .xl-aries-hint{margin-top:8px;font-size:8px}
   }
+
+  /* ============ 十二生肖 · 星尘粒子流（前景专用画布） ============ */
+  .xl-aries-dust{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;z-index:1;opacity:0;transition:opacity .42s ease}
+  .xl-aries-stage.on .xl-aries-dust{opacity:1}
+  .xl-aries-stage.burst .xl-aries-dust{opacity:.96;transition:opacity .12s ease}
+  .xl-aries-stage.out .xl-aries-dust{opacity:0;transition:opacity .9s ease}
+  .xl-aries-stage.burst .xl-aries-flash{z-index:1}
   @media (prefers-reduced-motion:reduce){
     .xl-aries-stage{display:none !important}
   }
@@ -7986,6 +7993,10 @@ if(t==="lily")return io(i,543,789,0,407,.015,0),{cx:543,cy:724,width:1080,height
       '<div class="xl-aries-hint">轻触画面 / 空格 · 提前唤醒花束</div>' +
     '</div>';
   body.appendChild(overlay);
+  var dustCanvas = doc.createElement('canvas');
+  dustCanvas.className = 'xl-aries-dust';
+  dustCanvas.setAttribute('aria-hidden', 'true');
+  overlay.insertBefore(dustCanvas, overlay.firstChild);
   body.classList.add('xl-aries-enabled');
 
   var burstBox = overlay.querySelector('.xl-aries-burst');
@@ -8351,7 +8362,342 @@ if(t==="lily")return io(i,543,789,0,407,.015,0),{cx:543,cy:724,width:1080,height
     ceremonyWaveEl.classList.add('go');
   }
 
+  /* ---------------- 十二生肖 · 星尘粒子流 ----------------
+     独立前景 canvas：流萤漂移、星尘沿弧线汇聚成纹、描线星芒拖尾、成图时星屑爆发。 */
+  var DUST_TAU = Math.PI * 2;
+  var dustCtx = dustCanvas.getContext('2d', { alpha: true });
+  var dustSmall = window.innerWidth <= 760 || window.innerHeight <= 520;
+  var dustOff = false;
+  try { dustOff = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) {}
+  var dustSprites = null, dustRails = [], dustInflow = [], dustDrift = [], dustBurst = [];
+  var dustP = 0, dustOn = false, dustRaf = 0, dustT0 = 0, dustBurstAt = 0, dustBurstOn = false, dustDpr = 1;
+  function dustSprite(rgb) {
+    var c = doc.createElement('canvas');
+    c.width = c.height = 32;
+    var x = c.getContext('2d');
+    var g = x.createRadialGradient(16, 16, 0, 16, 16, 16);
+    g.addColorStop(0, 'rgba(255,255,255,1)');
+    g.addColorStop(.2, 'rgba(' + rgb + ',1)');
+    g.addColorStop(.46, 'rgba(' + rgb + ',.5)');
+    g.addColorStop(1, 'rgba(' + rgb + ',0)');
+    x.fillStyle = g;
+    x.fillRect(0, 0, 32, 32);
+    return c;
+  }
+  function dustEnsureSprites() {
+    if (dustSprites) return;
+    dustSprites = {
+      main: dustSprite(pal[0]),
+      accent: dustSprite(pal[1]),
+      white: dustSprite('255,250,240')
+    };
+  }
+  function dustMetrics() {
+    if (!svgEl) return null;
+    var sr = svgEl.getBoundingClientRect(), st = overlay.getBoundingClientRect();
+    if (!sr.width || !st.width) return null;
+    return {
+      w: st.width, h: st.height,
+      ox: sr.left - st.left, oy: sr.top - st.top,
+      cx: sr.left - st.left + sr.width / 2, cy: sr.top - st.top + sr.height / 2,
+      R: sr.width / 2, scale: sr.width / 800,
+      u: Math.max(.62, Math.min(1.35, sr.width / 520))
+    };
+  }
+  function dustResize(m) {
+    if (!dustCtx || !m) return;
+    var dpr = Math.min(window.devicePixelRatio || 1, dustSmall ? 1.35 : 1.75);
+    var w = Math.max(1, Math.round(m.w * dpr)), h = Math.max(1, Math.round(m.h * dpr));
+    if (dustCanvas.width !== w || dustCanvas.height !== h) {
+      dustCanvas.width = w;
+      dustCanvas.height = h;
+    }
+    dustDpr = dpr;
+    dustCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  function dustBuildRails(spec) {
+    var out = [], chains = spec && spec.chains ? spec.chains : [];
+    for (var ci = 0; ci < chains.length; ci++) {
+      var c = chains[ci], pts = c.p;
+      if (!pts || pts.length < 2) continue;
+      var cum = [0], total = 0;
+      for (var k = 1; k < pts.length; k++) {
+        var dx = pts[k][0] - pts[k - 1][0], dy = pts[k][1] - pts[k - 1][1];
+        total += Math.sqrt(dx * dx + dy * dy);
+        cum.push(total);
+      }
+      if (total < 1) continue;
+      var N = 72, table = [], seg = 0;
+      for (var j = 0; j <= N; j++) {
+        var want = total * j / N;
+        while (seg < pts.length - 2 && cum[seg + 1] < want) seg++;
+        var span = cum[seg + 1] - cum[seg] || 1;
+        var tt = Math.max(0, Math.min(1, (want - cum[seg]) / span));
+        table.push([
+          pts[seg][0] + (pts[seg + 1][0] - pts[seg][0]) * tt,
+          pts[seg][1] + (pts[seg + 1][1] - pts[seg][1]) * tt
+        ]);
+      }
+      out.push({ s: Number(c.s) || 0, e: Number(c.e) || 1, length: total, table: table, soft: !!c.soft, idx: ci });
+    }
+    return out;
+  }
+  function dustRailPoint(rail, f) {
+    var N = rail.table.length - 1;
+    var q = Math.max(0, Math.min(1, f)) * N;
+    var i = Math.floor(q), fr = q - i;
+    if (i >= N) return rail.table[N];
+    var a = rail.table[i], b = rail.table[i + 1];
+    return [a[0] + (b[0] - a[0]) * fr, a[1] + (b[1] - a[1]) * fr];
+  }
+  function dustSeed() {
+    dustInflow = []; dustDrift = []; dustBurst = [];
+    dustBurstOn = false; dustBurstAt = 0; dustT0 = 0; dustP = 0;
+    if (dustOff) return;
+    dustEnsureSprites();
+    dustRails = dustBuildRails(currentZodiac);
+    var rails = dustRails, i, r;
+    if (!rails.length) return;
+    var nIn = dustSmall ? 54 : 104, nDrift = dustSmall ? 34 : 66;
+    for (i = 0; i < nIn; i++) {
+      r = rails[Math.floor(Math.random() * rails.length)];
+      var f = Math.pow(Math.random(), .92);
+      var at = r.s + (r.e - r.s) * f;
+      var travel = .27 + Math.random() * .25;
+      dustInflow.push({
+        r: r, f: f, at: at, travel: travel, p0: at - travel,
+        dir: Math.random() < .5 ? -1 : 1, side: .3 + Math.random() * .95,
+        rf: .95 + Math.random() * .95, bend: (Math.random() - .5) * .52,
+        wob: .012 + Math.random() * .022, ph: Math.random() * DUST_TAU, sp: 5 + Math.random() * 6,
+        size: 1.3 + Math.random() * 2.05,
+        kind: Math.random() < .34 ? 'accent' : (Math.random() < .22 ? 'white' : 'main')
+      });
+    }
+    for (i = 0; i < nDrift; i++) {
+      dustDrift.push({
+        around: Math.random() < .68, ang: Math.random() * DUST_TAU, r: .34 + Math.random() * .85,
+        sp: (Math.random() - .5) * .26, ph: Math.random() * DUST_TAU, tw: 1.1 + Math.random() * 2.2,
+        size: 1.0 + Math.random() * 1.75,
+        bx: .05 + Math.random() * .9, by: .06 + Math.random() * .88,
+        ax: .015 + Math.random() * .035, ay: .012 + Math.random() * .028,
+        spx: .5 + Math.random() * .9, spy: .5 + Math.random() * .9,
+        kind: Math.random() < .28 ? 'accent' : 'main'
+      });
+    }
+  }
+  function dustDraw(x, y, size, alpha, which) {
+    if (alpha <= .008 || size <= .05) return;
+    var sp = dustSprites[which] || dustSprites.main;
+    dustCtx.globalAlpha = Math.min(1, alpha);
+    dustCtx.drawImage(sp, x - size, y - size, size * 2, size * 2);
+  }
+  function dustGlint(x, y, len, alpha, rot) {
+    if (alpha <= .012 || len <= .4) return;
+    dustCtx.save();
+    dustCtx.translate(x, y);
+    dustCtx.rotate(rot);
+    dustCtx.globalAlpha = Math.min(1, alpha);
+    var g = dustCtx.createLinearGradient(-len, 0, len, 0);
+    g.addColorStop(0, 'rgba(255,255,255,0)');
+    g.addColorStop(.5, 'rgba(255,252,245,1)');
+    g.addColorStop(1, 'rgba(255,255,255,0)');
+    dustCtx.strokeStyle = g;
+    dustCtx.lineWidth = Math.max(.65, .8 * (dustSmall ? .62 : 1));
+    dustCtx.beginPath();
+    dustCtx.moveTo(-len, 0); dustCtx.lineTo(len, 0);
+    dustCtx.moveTo(0, -len); dustCtx.lineTo(0, len);
+    dustCtx.stroke();
+    dustCtx.restore();
+  }
+  function dustPulse() {
+    dustBurst = [];
+    if (dustOff || !dustCtx) return;
+    dustEnsureSprites();
+    var n = dustSmall ? 82 : 160, i;
+    for (i = 0; i < n; i++) {
+      var a = (i / n) * DUST_TAU + (Math.random() - .5) * .36;
+      dustBurst.push({
+        ang: a, swirl: (Math.random() - .5) * 1.5, far: .64 + Math.random() * 1.9,
+        delay: Math.random() * .08, life: .7 + Math.random() * .85,
+        size: 1.3 + Math.random() * 2.4, ph: Math.random() * DUST_TAU,
+        kind: Math.random() < .3 ? 'accent' : (Math.random() < .2 ? 'white' : 'main')
+      });
+    }
+    var nBig = dustSmall ? 14 : 22;
+    for (i = 0; i < nBig; i++) {
+      var a2 = Math.random() * DUST_TAU;
+      dustBurst.push({
+        ang: a2, swirl: (Math.random() - .5) * 1.1, far: .34 + Math.random() * 1.48,
+        delay: Math.random() * .05, life: .55 + Math.random() * .55,
+        size: 3.4 + Math.random() * 2.2, ph: Math.random() * DUST_TAU, big: true,
+        kind: i % 3 === 0 ? 'white' : 'accent'
+      });
+    }
+    dustBurstAt = (window.performance && performance.now) ? performance.now() : Date.now();
+    dustBurstOn = true;
+  }
+  function dustFrame(now) {
+    if (!dustOn || dustOff) return;
+    var m = dustMetrics();
+    if (!m) { dustRaf = requestAnimationFrame(dustFrame); return; }
+    dustResize(m);
+    var ctx = dustCtx;
+    if (!ctx) return;
+    var dpr = dustDpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, m.w, m.h);
+    ctx.globalCompositeOperation = 'lighter';
+    if (!dustT0) dustT0 = now;
+    var t = Math.max(0, (now - dustT0) / 1000);
+    var w = m.w, h = m.h, cx = m.cx, cy = m.cy, R = m.R, K = m.u, scale = m.scale, ox = m.ox, oy = m.oy;
+
+    /* 1) 环绕星图的流萤与整屏星尘 */
+    for (var di = 0; di < dustDrift.length; di++) {
+      var dd = dustDrift[di], dx, dy;
+      if (dd.around) {
+        var aa = dd.ang + t * dd.sp;
+        var rr = R * dd.r * (1 + .06 * Math.sin(t * dd.tw * .6 + dd.ph));
+        dx = cx + Math.cos(aa) * rr;
+        dy = cy + Math.sin(aa) * rr * .94;
+      } else {
+        dx = (dd.bx + Math.sin(t * dd.spx + dd.ph) * dd.ax) * w;
+        dy = (dd.by + Math.cos(t * dd.spy + dd.ph) * dd.ay) * h;
+      }
+      if (dx < -24 || dx > w + 24 || dy < -24 || dy > h + 24) continue;
+      var da = (.28 + .55 * (.5 + .5 * Math.sin(t * dd.tw * 1.7 + dd.ph))) * (dd.around ? .95 : 1);
+      dustDraw(dx, dy, dd.size * K * 2.15, da * .28, 'accent');
+      dustDraw(dx, dy, dd.size * K * .95, da, dd.kind);
+      dustDraw(dx, dy, dd.size * K * .44, da * .94, 'white');
+    }
+
+    /* 2) 星尘沿旋臂汇聚，抵达星座节点 */
+    for (var vi = 0; vi < dustInflow.length; vi++) {
+      var v = dustInflow[vi];
+      var loc = (dustP - v.p0) / v.travel;
+      if (loc < -.08 || loc > 1.3) continue;
+      var tp = dustRailPoint(v.r, v.f);
+      var tx = ox + tp[0] * scale, ty = oy + tp[1] * scale;
+      if (loc <= 1) {
+        var ee = loc * loc * (3 - 2 * loc);
+        var ta = Math.atan2(ty - cy, tx - cx);
+        var sa = ta + v.dir * (v.side - .18 * Math.sin(loc * Math.PI));
+        var sx = cx + Math.cos(sa) * R * v.rf, sy = cy + Math.sin(sa) * R * v.rf;
+        var ex = tx - sx, ey = ty - sy, len = Math.sqrt(ex * ex + ey * ey) || 1;
+        var nx = -ey / len, ny = ex / len;
+        var sway = Math.sin(loc * Math.PI) * v.bend * R;
+        var wob = Math.sin(loc * 13 + v.ph) * v.wob * R * (1 - loc);
+        var px = sx + ex * ee + nx * sway + ny * wob;
+        var py = sy + ey * ee + ny * sway - nx * wob;
+        var fi = Math.min(1, Math.max(0, loc) / .2);
+        fi = fi * fi * (3 - 2 * fi);
+        var tw = .74 + .26 * Math.sin(loc * 16 + v.ph);
+        var va = fi * tw * (.65 + .35 * loc);
+        var vs = (v.size * (.8 + .28 * ee) + .26 * Math.sin(loc * 18 + v.ph)) * K;
+        if (loc > .07) {
+          /* 短促的流光尾 */
+          ctx.globalAlpha = Math.max(0, va * .46);
+          ctx.strokeStyle = 'rgb(' + (v.kind === 'accent' ? pal[1] : pal[0]) + ')';
+          ctx.lineWidth = Math.max(.65, vs * .7);
+          ctx.beginPath();
+          ctx.moveTo(px, py);
+          ctx.lineTo(px - (ex / len + nx * sway / len) * (7 + 10 * v.size) * K,
+                     py - (ey / len + ny * sway / len) * (7 + 10 * v.size) * K);
+          ctx.stroke();
+        }
+        dustDraw(px, py, vs * 2.4, va * .42, 'accent');
+        dustDraw(px, py, vs * 1.18, va, v.kind);
+        dustDraw(px, py, vs * .58, va * .96, 'white');
+      } else {
+        var rk = (loc - 1) / .3;
+        if (rk >= 1) continue;
+        var ra = (1 - rk) * (1 - rk);
+        dustDraw(tx, ty, (8.4 + 3.4 * (1 - rk)) * K, ra * .52, 'accent');
+        dustDraw(tx, ty, (4.2 + 2.0 * (1 - rk)) * K, ra, 'main');
+        dustDraw(tx, ty, (2.1 + .9 * (1 - rk)) * K, ra * .96, 'white');
+      }
+    }
+
+    /* 3) 正在显形的星座连线：星芒笔尖 + 碎星拖尾 */
+    for (var ri = 0; ri < dustRails.length; ri++) {
+      var rail = dustRails[ri];
+      if (dustP < rail.s - .004 || dustP > rail.e + .001) continue;
+      var rf = Math.max(0, Math.min(1, (dustP - rail.s) / (rail.e - rail.s)));
+      var hp = dustRailPoint(rail, rf);
+      var hx = ox + hp[0] * scale, hy = oy + hp[1] * scale;
+      var pulse = .84 + .16 * Math.sin(now * .012 + rail.idx * 1.7);
+      var df = (7.2 * K) / (rail.length * scale);
+      var trailN = dustSmall ? 6 : 11;
+      for (var tk = trailN; tk >= 1; tk--) {
+        var ft = rf - tk * df;
+        if (ft < 0) continue;
+        var q0 = dustRailPoint(rail, Math.max(0, ft - .012));
+        var q1 = dustRailPoint(rail, Math.min(1, ft + .012));
+        var qp = dustRailPoint(rail, ft);
+        var ux = q1[0] - q0[0], uy = q1[1] - q0[1], ul = Math.sqrt(ux * ux + uy * uy) || 1;
+        var jit = Math.sin(now * .013 + tk * 1.9 + rail.idx * 2.1) * (1.0 + tk * .52) * K;
+        var qx = ox + qp[0] * scale + (-uy / ul) * jit;
+        var qy = oy + qp[1] * scale + (ux / ul) * jit;
+        var fd = 1 - tk / (trailN + 1);
+        var qa = Math.pow(fd, 1.25) * .86 * pulse;
+        var qs = (4.0 * (1 - tk / (trailN + 2)) + .95) * K;
+        dustDraw(qx, qy, qs * 1.85, qa * .36, 'accent');
+        dustDraw(qx, qy, qs * 1.02, qa, tk % 3 === 0 ? 'white' : (rail.soft ? 'main' : 'accent'));
+        dustDraw(qx, qy, qs * .46, qa * .95, 'white');
+      }
+      dustDraw(hx, hy, 16 * K * pulse, .46, 'accent');
+      dustDraw(hx, hy, 7.6 * K * pulse, .98, 'main');
+      dustDraw(hx, hy, 3.6 * K, 1, 'white');
+      dustGlint(hx, hy, (13 + 2.8 * Math.sin(now * .007 + rail.idx)) * K, .86 * pulse, Math.PI * .25 + .2 * Math.sin(now * .004 + rail.idx));
+    }
+
+    /* 4) 成图礼花：自中心向星海迸散的星屑 */
+    if (dustBurstOn) {
+      var age = (now - dustBurstAt) / 1000;
+      if (age >= 0 && age < 2.05) {
+        for (var bi2 = 0; bi2 < dustBurst.length; bi2++) {
+          var bp = dustBurst[bi2];
+          var ba = age - bp.delay;
+          if (ba < 0 || ba > bp.life) continue;
+          var bk = ba / bp.life;
+          var be = 1 - Math.exp(-ba * 3.35);
+          var bang = bp.ang + bp.swirl * be;
+          var bdist = R * bp.far * be;
+          var bx2 = cx + Math.cos(bang) * bdist;
+          var by2 = cy + Math.sin(bang) * bdist * .9 + ba * ba * R * .075;
+          var bal = Math.pow(1 - bk, 1.27) * (.72 + .28 * Math.sin(ba * 11 + bp.ph));
+          var bs = bp.size * K * (.78 + .35 * (1 - bk));
+          dustDraw(bx2, by2, bs * 2.3, bal * .42, 'accent');
+          dustDraw(bx2, by2, bs * 1.12, bal, bp.kind);
+          dustDraw(bx2, by2, bs * .52, bal * .96, 'white');
+          if (bp.big) dustGlint(bx2, by2, bs * 2.2, bal * .85, bp.ph + ba * .9);
+        }
+      }
+    }
+    ctx.globalAlpha = 1;
+    dustRaf = requestAnimationFrame(dustFrame);
+  }
+  function dustBegin() {
+    dustOn = false;
+    if (dustRaf) cancelAnimationFrame(dustRaf);
+    dustRaf = 0;
+    dustSeed();
+    if (dustOff || !dustCtx) return;
+    dustOn = true;
+    dustRaf = requestAnimationFrame(dustFrame);
+  }
+  function dustStop() {
+    dustOn = false;
+    if (dustRaf) cancelAnimationFrame(dustRaf);
+    dustRaf = 0;
+    if (dustCtx) {
+      try {
+        dustCtx.setTransform(1, 0, 0, 1, 0, 0);
+        dustCtx.clearRect(0, 0, dustCanvas.width, dustCanvas.height);
+      } catch (e) {}
+    }
+  }
   function draw(p) {
+    dustP = p;
     for (var i = 0; i < chainEls.length; i++) {
       var el = chainEls[i];
       var s = Number(el.getAttribute('data-start')), e = Number(el.getAttribute('data-end'));
@@ -8467,6 +8813,7 @@ if(t==="lily")return io(i,543,789,0,407,.015,0),{cx:543,cy:724,width:1080,height
     clearTimeout(sealTimer);
     bloomTimer = 0; sealTimer = 0;
     ceremonyRaf = 0;
+    dustStop();
   }
 
   function start() {
@@ -8510,6 +8857,7 @@ if(t==="lily")return io(i,543,789,0,407,.015,0),{cx:543,cy:724,width:1080,height
       overlay.style.setProperty('--bx', (sr.left + sr.width / 2 - st.left) + 'px');
       overlay.style.setProperty('--by', (sr.top + sr.height / 2 - st.top) + 'px');
     }
+    dustBegin();
     draw(0);
     raf = requestAnimationFrame(tick);
   }
@@ -8523,9 +8871,11 @@ if(t==="lily")return io(i,543,789,0,407,.015,0),{cx:543,cy:724,width:1080,height
     riteCue('star');
     beginCeremony();
     overlay.classList.add('burst');
+    dustPulse();
     t1 = setTimeout(function () { overlay.classList.add('out'); }, skip ? 90 : 460);
     t2 = setTimeout(function () {
       overlay.classList.remove('on', 'out', 'burst');
+      dustStop();
       finishing = false;
     }, skip ? 1050 : 1650);
   }
@@ -8594,7 +8944,11 @@ if(t==="lily")return io(i,543,789,0,407,.015,0),{cx:543,cy:724,width:1080,height
       }
       return forcedZodiac;
     },
-    svgFor: function (id) { var z = ZODIAC_MAP[id]; return z ? buildZodiacSVG(z) : ''; }
+    svgFor: function (id) { var z = ZODIAC_MAP[id]; return z ? buildZodiacSVG(z) : ''; },
+    dust: function () {
+      return { on: dustOn, p: dustP, rails: dustRails.length, inflow: dustInflow.length, drift: dustDrift.length,
+        burst: dustBurst.length, burstOn: dustBurstOn, canvas: [dustCanvas.width, dustCanvas.height], small: dustSmall, off: dustOff };
+    }
   };
 })();
 
