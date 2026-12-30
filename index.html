@@ -5484,6 +5484,19 @@ if(t==="lily")return io(i,543,789,0,407,.015,0),{cx:543,cy:724,width:1080,height
   @media (max-width:960px) and (max-height:620px){
     .xl-aries-stage.on .xl-aries-hint{animation:xlAriesRise .9s cubic-bezier(.22,.61,.36,1) .9s both,xlAriesMobileHint 3.4s ease-in-out 1.9s infinite}
   }
+
+  /* 即时星图底稿：无论粒子描到哪一笔，生肖轮廓从第一帧起就清晰可辨 */
+  .xl-aries-svg .x-chain-ghost{fill:none;stroke:rgba(var(--yr-b),.44);stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none;stroke-dashoffset:0;opacity:0;filter:drop-shadow(0 0 4px rgba(var(--yr-glow),.30));transition:opacity .24s ease}
+  .xl-aries-svg .x-chain-ghost.x-chain-soft{stroke:rgba(var(--yr-b),.30);stroke-width:1.05}
+  .xl-aries-stage.on .xl-aries-svg .x-chain-ghost{opacity:1}
+  @media (max-width:760px) and (min-height:621px){
+    .xl-aries-svg .x-chain-ghost{stroke-width:2.15;stroke:rgba(var(--yr-b),.52)}
+    .xl-aries-svg .x-chain-ghost.x-chain-soft{stroke-width:1.55;stroke:rgba(var(--yr-b),.36)}
+  }
+  @media (max-width:960px) and (max-height:620px){
+    .xl-aries-svg .x-chain-ghost{stroke-width:1.9;stroke:rgba(var(--yr-b),.52)}
+    .xl-aries-svg .x-chain-ghost.x-chain-soft{stroke-width:1.35;stroke:rgba(var(--yr-b),.36)}
+  }
 </style>
 
 
@@ -7988,6 +8001,7 @@ if(t==="lily")return io(i,543,789,0,407,.015,0),{cx:543,cy:724,width:1080,height
     for (var ci = 0; ci < spec.chains.length; ci++) {
       var c = spec.chains[ci];
       var pts = c.p.map(function (p) { return fmt(p[0]) + ',' + fmt(p[1]); }).join(' ');
+      s += '<polyline class="x-chain-ghost' + (c.soft ? ' x-chain-soft' : '') + '" points="' + pts + '"/>';
       s += '<polyline class="x-chain' + (c.soft ? ' x-chain-soft' : '') + '" pathLength="1" data-start="' + c.s + '" data-end="' + c.e + '" points="' + pts + '"/>';
       for (var ni = 0; ni < c.p.length; ni++) {
         var at = c.s + (c.e - c.s) * (ni / Math.max(1, c.p.length - 1));
@@ -8423,7 +8437,7 @@ if(t==="lily")return io(i,543,789,0,407,.015,0),{cx:543,cy:724,width:1080,height
   try { dustOff = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) {}
   var dustSprites = null, dustRails = [], dustInflow = [], dustDrift = [], dustBurst = [];
   var dustP = 0, dustOn = false, dustRaf = 0, dustT0 = 0, dustBurstAt = 0, dustBurstOn = false, dustDpr = 1;
-  var DUST_REVEAL = .86, DUST_REVEAL_POW = .7;
+  var DUST_REVEAL = .72, DUST_REVEAL_POW = .42;
   function dustSprite(rgb) {
     var c = doc.createElement('canvas');
     c.width = c.height = 32;
