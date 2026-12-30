@@ -8504,9 +8504,10 @@ if(t==="lily")return io(i,543,789,0,407,.015,0),{cx:543,cy:724,width:1080,height
     ceremonyWaveEl.classList.add('go');
   }
 
-  /* ---------------- 十二生肖 · 星尘粒子流（星屑凝图 · 灵珠绘星） ----------------
-     独立前景 canvas：星图连线由成百上千枚沿轨迹凝成的星屑描出；星笔疾行处迸出碎芒，
-     四周流萤回旋、星尘汇聚，成图一刻星雨礼花齐放。 */
+  /* ---------------- 十二生肖 · 星线描契（星笔连珠 · 星梭循轨） ----------------
+     独立前景 canvas + SVG 双线：第一帧即见整幅星图底稿；星笔沿每条生肖折线落笔，
+     笔过之处由细密星屑凝成常驻星线、节点逐颗点亮；星轨相连后星梭循线巡游。
+     全图没有任何螺旋或放射光带；四周只留流萤，成图一刻呼吸辉光并放星雨礼花。 */
   var DUST_TAU = Math.PI * 2;
   var dustCtx = dustCanvas.getContext('2d', { alpha: true });
   var dustSmall = window.innerWidth <= 760 || window.innerHeight <= 520;
@@ -8514,7 +8515,7 @@ if(t==="lily")return io(i,543,789,0,407,.015,0),{cx:543,cy:724,width:1080,height
   try { dustOff = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) {}
   var dustSprites = null, dustRails = [], dustInflow = [], dustDrift = [], dustBurst = [];
   var dustP = 0, dustOn = false, dustRaf = 0, dustT0 = 0, dustBurstAt = 0, dustBurstOn = false, dustDpr = 1;
-  var DUST_REVEAL = .92, DUST_REVEAL_START = .2, DUST_REVEAL_POW = 1.22;
+  var DUST_REVEAL = .86, DUST_REVEAL_START = .02, DUST_REVEAL_POW = .9;
   function dustSprite(rgb) {
     var c = doc.createElement('canvas');
     c.width = c.height = 32;
@@ -8623,24 +8624,10 @@ if(t==="lily")return io(i,543,789,0,407,.015,0),{cx:543,cy:724,width:1080,height
     if (dustOff) return;
     dustEnsureSprites();
     dustRails = dustBuildRails(currentZodiac);
-    var rails = dustRails, i, r;
+    var rails = dustRails, i;
     if (!rails.length) return;
-    /* 不再画生硬的放射长线：只留少量自星环内缘旋入的柔光游尘，为主体的粒子星图做伴舞 */
-    var nIn = dustSmall ? 16 : 30, nDrift = dustSmall ? 38 : 72;
-    for (i = 0; i < nIn; i++) {
-      r = rails[Math.floor(Math.random() * rails.length)];
-      var f = .04 + Math.random() * .92;
-      var at = r.s + (r.e - r.s) * f;
-      var travel = .25 + Math.random() * .22;
-      dustInflow.push({
-        r: r, f: f, at: at, travel: travel, p0: at - travel,
-        dir: Math.random() < .5 ? -1 : 1, side: .24 + Math.random() * .92,
-        rf: .78 + Math.random() * .5, bend: (Math.random() - .46) * .5,
-        wob: .014 + Math.random() * .024, ph: Math.random() * DUST_TAU, sp: 5 + Math.random() * 6,
-        size: 1.15 + Math.random() * 1.65,
-        kind: Math.random() < .34 ? 'accent' : (Math.random() < .24 ? 'white' : 'main')
-      });
-    }
+    /* 没有旋涡、没有放射线：四周只留安静明灭的流萤，主戏交给十二生肖自己的折线。 */
+    var nDrift = dustSmall ? 34 : 64;
     for (i = 0; i < nDrift; i++) {
       dustDrift.push({
         around: Math.random() < .7, ang: Math.random() * DUST_TAU, r: .36 + Math.random() * .9,
@@ -8739,33 +8726,7 @@ if(t==="lily")return io(i,543,789,0,407,.015,0),{cx:543,cy:724,width:1080,height
       dustDraw(dx, dy, dd.size * K * .44, da * .94, 'white');
     }
 
-    /* 1b) Loading vortex: a four-arm spiral of drifting stardust before the constellation emerges */
-    var loadFade = Math.max(0, Math.min(1, 1 - dustP / .8));
-    loadFade = loadFade * loadFade * (3 - 2 * loadFade);
-    if (loadFade > .008) {
-      var vortexN = dustSmall ? 12 : 20;
-      var vortexArms = 4;
-      for (var varm = 0; varm < vortexArms; varm++) {
-        for (var vj = 0; vj < vortexN; vj++) {
-          var vph = (vj + .5) / vortexN;
-          var vage = (vph + t * (dustSmall ? .12 : .14) + varm * .075) % 1;
-          var vrad = R * (.10 + .72 * Math.pow(vage, .86)) * (1 + .055 * Math.sin(t * 1.9 + varm * 1.7 + vj));
-          var vang = varm * (DUST_TAU / vortexArms) + t * .62 + vage * 3.7 * (varm % 2 ? .78 : 1);
-          var vx = cx + Math.cos(vang) * vrad;
-          var vy = cy + Math.sin(vang) * vrad * .93;
-          var vtw = .55 + .45 * Math.sin(t * (1.7 + (vj % 5) * .23) + varm * 1.3 + vj * .7);
-          var vfade = Math.sin(Math.min(1, vage) * Math.PI);
-          var vAlpha = (.16 + .46 * vtw) * (.35 + .65 * Math.pow(vfade, .7)) * loadFade;
-          var vSize = (1.45 + .8 * (vj % 3)) * K * (1 + .28 * vfade);
-          dustDraw(vx, vy, vSize * 2.6, vAlpha * .42, 'accent');
-          dustDraw(vx, vy, vSize, vAlpha * .95, (varm + vj) % 5 === 0 ? 'white' : (varm % 2 ? 'main' : 'accent'));
-          if ((varm === 0 && vj % 5 === 2) || (varm === 2 && vj % 5 === 4)) {
-            dustDraw(vx, vy, vSize * 3.6, vAlpha * .28, 'accent');
-            dustGlint(vx, vy, (5.5 + 2.4 * vfade) * K, vAlpha * (1.15 + .35 * vtw), vang + .4);
-          }
-        }
-      }
-    }
+    /* 1b) 不再绘制旋涡：星盘之内只留星座底稿、沿星轨的星屑与巡行的星笔。 */
 
     /* 2) 星图骨血：沿着每条生肖折线，星笔经过之处凝成一路不灭的碎星；
           整只生肖的轮廓由这些闪烁星屑直接描出，不再只剩飞散的流光。 */
@@ -8798,39 +8759,24 @@ if(t==="lily")return io(i,543,789,0,407,.015,0),{cx:543,cy:724,width:1080,height
       }
     }
 
-    /* 3) 柔和游尘：自星环内缘弧形聚向连线，不画生硬长尾 */
-    for (var vi = 0; vi < dustInflow.length; vi++) {
-      var v = dustInflow[vi];
-      var loc = (dustP - v.p0) / v.travel;
-      if (loc < -.08 || loc > 1.32) continue;
-      var tp = dustRailPoint(v.r, v.f);
-      var tx = ox + tp[0] * scale, ty = oy + tp[1] * scale;
-      if (loc <= 1) {
-        var ee = loc * loc * (3 - 2 * loc);
-        var ta = Math.atan2(ty - cy, tx - cx);
-        var sa = ta + v.dir * (v.side - .18 * Math.sin(loc * Math.PI));
-        var sx = cx + Math.cos(sa) * R * v.rf, sy = cy + Math.sin(sa) * R * v.rf;
-        var ex = tx - sx, ey = ty - sy, len = Math.sqrt(ex * ex + ey * ey) || 1;
-        var nx2 = -ey / len, ny2 = ex / len;
-        var sway = Math.sin(loc * Math.PI) * v.bend * R;
-        var wob = Math.sin(loc * 13 + v.ph) * v.wob * R * (1 - loc);
-        var px = sx + ex * ee + nx2 * sway + ny2 * wob;
-        var py = sy + ey * ee + ny2 * sway - nx2 * wob;
-        var fi = Math.min(1, Math.max(0, loc) / .22);
-        fi = fi * fi * (3 - 2 * fi);
-        var tw2 = .72 + .28 * Math.sin(loc * 16 + v.ph);
-        var va = fi * tw2 * (.62 + .38 * loc);
-        var vs = (v.size * (.78 + .28 * ee) + .22 * Math.sin(loc * 18 + v.ph)) * K;
-        dustDraw(px, py, vs * 2.5, va * .38, 'accent');
-        dustDraw(px, py, vs * 1.15, va * .9, v.kind);
-        dustDraw(px, py, vs * .52, va * .88, 'white');
-      } else {
-        var rk = (loc - 1) / .3;
-        if (rk >= 1) continue;
-        var ra = (1 - rk) * (1 - rk);
-        dustDraw(tx, ty, (8.4 + 3.4 * (1 - rk)) * K, ra * .52, 'accent');
-        dustDraw(tx, ty, (4.2 + 2.0 * (1 - rk)) * K, ra, 'main');
-        dustDraw(tx, ty, (2.1 + .9 * (1 - rk)) * K, ra * .96, 'white');
+    /* 3) 星梭循线：一条星轨完整相连后，星息便沿这条折线缓缓巡行，让已成之图仍活着。 */
+    for (var ci2 = 0; ci2 < dustRails.length; ci2++) {
+      var cr = dustRails[ci2];
+      if (dustP < cr.e) continue;
+      var arrive = Math.max(0, Math.min(1, (dustP - cr.e) / .055));
+      var rf3 = (t * (.20 + (ci2 % 4) * .014) + ci2 * .173) % 1;
+      var cpf = dustRailPoint(cr, rf3);
+      var cpa = dustRailPoint(cr, Math.max(0, rf3 - .035));
+      var cpx = ox + cpf[0] * scale, cpy = oy + cpf[1] * scale;
+      var cdx = (cpf[0] - cpa[0]) * scale, cdy = (cpf[1] - cpa[1]) * scale;
+      var cedge = Math.min(1, rf3 / .085, (1 - rf3) / .11);
+      cedge = Math.max(0, cedge);
+      var cflow = cedge * arrive * (.68 + .32 * Math.sin(t * 4.6 + ci2 * 1.3));
+      if (cflow > .01) {
+        dustDraw(cpx, cpy, 11 * K * cedge, cflow * .34, 'accent');
+        dustDraw(cpx, cpy, 4.6 * K, cflow, cr.soft ? 'main' : 'accent');
+        dustDraw(cpx, cpy, 2.15 * K, cflow * .96, 'white');
+        dustGlint(cpx, cpy, 6.4 * K, cflow * .52, Math.atan2(cdy, cdx) + Math.PI * .25);
       }
     }
 
@@ -8914,13 +8860,15 @@ if(t==="lily")return io(i,543,789,0,407,.015,0),{cx:543,cy:724,width:1080,height
     }
   }
   function draw(p) {
-    /* 星图提前显形：前期提速、约 86% 进程时整只生肖已完全凝成，余下时间让观众看清并由星尘礼花收束 */
+    /* 星线描契：第一帧便有完整星图底稿；星笔自开场沿各段折线依次落笔，
+       约 86% 进程时整幅生肖连成，最后一境留给整图呼吸辉光与星雨礼花。 */
     var vp = 1;
     if (p < 1) {
       var rp = (Math.max(0, p) - DUST_REVEAL_START) / (DUST_REVEAL - DUST_REVEAL_START);
       vp = rp <= 0 ? 0 : Math.min(1, Math.pow(rp, DUST_REVEAL_POW));
     }
     dustP = vp;
+    overlay.classList.toggle('xl-aries-full', vp >= .999);
     for (var i = 0; i < chainEls.length; i++) {
       var el = chainEls[i];
       var s = Number(el.getAttribute('data-start')), e = Number(el.getAttribute('data-end'));
@@ -9076,7 +9024,7 @@ if(t==="lily")return io(i,543,789,0,407,.015,0),{cx:543,cy:724,width:1080,height
     chainEls = [].slice.call(overlay.querySelectorAll('.x-chain'));
     nodeEls = [].slice.call(overlay.querySelectorAll('.x-star[data-at],.x-spark[data-at]'));
     var wasOn = overlay.classList.contains('on');
-    overlay.classList.remove('out', 'burst');
+    overlay.classList.remove('out', 'burst', 'xl-aries-full');
     if (wasOn) {
       overlay.classList.remove('on');
       void overlay.offsetWidth;
@@ -9104,7 +9052,7 @@ if(t==="lily")return io(i,543,789,0,407,.015,0),{cx:543,cy:724,width:1080,height
     dustPulse();
     t1 = setTimeout(function () { overlay.classList.add('out'); }, skip ? 90 : 460);
     t2 = setTimeout(function () {
-      overlay.classList.remove('on', 'out', 'burst');
+      overlay.classList.remove('on', 'out', 'burst', 'xl-aries-full');
       dustStop();
       finishing = false;
     }, skip ? 1050 : 1650);
@@ -9360,6 +9308,27 @@ if(t==="lily")return io(i,543,789,0,407,.015,0),{cx:543,cy:724,width:1080,height
   }
   @media (prefers-reduced-motion:reduce){
     .xl-aries-stage .xl-aries-step.is-active{animation:none}
+  }
+</style>
+
+<style id="xl-zodiac-starlines-v10">
+  /* ============ 星线描契：以星笔连接星座，全图无螺旋 ============ */
+  .xl-aries-stage .xl-aries-svg .x-ghost-figure{opacity:.8}
+  .xl-aries-stage .xl-aries-svg .x-ghost-chain{stroke:rgba(var(--yr-b),.46);stroke-width:1.7;filter:drop-shadow(0 0 3px rgba(var(--yr-glow),.62))}
+  .xl-aries-stage .xl-aries-svg .x-ghost-soft{stroke:rgba(var(--yr-a),.34);stroke-width:1.3}
+  .xl-aries-stage .xl-aries-svg .x-ghost-star{fill:rgba(var(--yr-b),.78);filter:drop-shadow(0 0 3px rgba(var(--yr-glow),.75))}
+  .xl-aries-stage .xl-aries-svg .x-ghost-major{fill:rgba(var(--yr-b),.98)}
+  .xl-aries-stage.xl-aries-full .xl-aries-svg .x-ghost-figure{opacity:.44;transition:opacity .45s ease}
+  .xl-aries-stage.xl-aries-full .xl-aries-svg .x-chain{animation:xlAriesLineBreath 1.55s ease-in-out infinite alternate}
+  @keyframes xlAriesLineBreath{
+    0%{filter:drop-shadow(0 0 5px rgba(var(--yr-glow),.65)) drop-shadow(0 0 2px rgba(var(--yr-b),.6))}
+    100%{filter:drop-shadow(0 0 10px rgba(var(--yr-glow),1)) drop-shadow(0 0 20px rgba(var(--yr-glow),.55))}
+  }
+  .xl-aries-stage.xl-aries-full .xl-aries-svg .x-chain-soft{animation-delay:.18s}
+  .xl-aries-stage.xl-aries-full .xl-aries-svg .x-spark.on{animation:xlAriesSparkBreath 1.35s ease-in-out infinite alternate}
+  @keyframes xlAriesSparkBreath{
+    0%{opacity:.78;transform:scale(.88) rotate(14deg)}
+    100%{opacity:1;transform:scale(1.22) rotate(38deg)}
   }
 </style>
 </body>
