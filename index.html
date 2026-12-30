@@ -7986,13 +7986,16 @@ if(t==="lily")return io(i,543,789,0,407,.015,0),{cx:543,cy:724,width:1080,height
       var fs = farStars[fi];
       s += '<circle class="x-star on" cx="' + fs[0] + '" cy="' + fs[1] + '" r="' + fs[2] + '" style="transition-delay:' + ((fi % 5) * .2).toFixed(1) + 's"/>';
     }
-    var starsHtml = '';
+    var starsHtml = '', ghostHtml = '';
     for (var ci = 0; ci < spec.chains.length; ci++) {
       var c = spec.chains[ci];
       var pts = c.p.map(function (p) { return fmt(p[0]) + ',' + fmt(p[1]); }).join(' ');
+      /* 从第一帧就亮起的星图草稿：整只生肖的轮廓贯穿整个粒子加载过程。 */
+      ghostHtml += '<polyline class="x-ghost-chain' + (c.soft ? ' x-ghost-soft' : '') + '" points="' + pts + '"/>';
       s += '<polyline class="x-chain' + (c.soft ? ' x-chain-soft' : '') + '" pathLength="1" data-start="' + c.s + '" data-end="' + c.e + '" points="' + pts + '"/>';
       for (var ni = 0; ni < c.p.length; ni++) {
         var at = c.s + (c.e - c.s) * (ni / Math.max(1, c.p.length - 1));
+        ghostHtml += '<circle class="x-ghost-star' + (!c.soft && ni % 3 === 0 ? ' x-ghost-major' : '') + '" cx="' + fmt(c.p[ni][0]) + '" cy="' + fmt(c.p[ni][1]) + '" r="' + (ni % 3 === 0 ? 4.2 : 3.1) + '"/>';
         starsHtml += '<circle class="x-star" data-at="' + at.toFixed(3) + '" cx="' + fmt(c.p[ni][0]) + '" cy="' + fmt(c.p[ni][1]) + '" r="' + (ni % 3 === 0 ? 3.9 : 3.1) + '"/>';
       }
     }
@@ -8015,7 +8018,32 @@ if(t==="lily")return io(i,543,789,0,407,.015,0),{cx:543,cy:724,width:1080,height
       var gx = Array.isArray(g) ? g[0] : g.p[0], gy = Array.isArray(g) ? g[1] : g.p[1], gr = Array.isArray(g) ? g[2] : g.r;
       starsHtml += '<path class="x-guide" d="' + starD(gx, gy, gr) + '"/>';
     }
-    return s + '<g class="x-figure">' + starsHtml + '</g></svg>';
+    return s + '<g class="x-ghost-figure" aria-hidden="true">' + ghostHtml + '</g><g class="x-figure">' + starsHtml + '</g></svg>';
+  }
+
+  /* 仪典底印：与本次抽中的十二生肖星图同源，直接由 chains 生成圆形星印。 */
+  function buildZodiacCrestSVG(spec) {
+    var out = '<svg class="xl-zodiac-crest-svg" viewBox="0 0 800 800" aria-hidden="true" focusable="false" data-zodiac="' + spec.id + '">' +
+      '<circle class="zc-halo" cx="400" cy="400" r="388"/>' +
+      '<circle class="zc-orbit" cx="400" cy="400" r="370"/>' +
+      '<circle class="zc-orbit zc-orbit-dash" cx="400" cy="400" r="344"/>';
+    for (var i = 0; i < spec.chains.length; i++) {
+      var c = spec.chains[i];
+      var pts = c.p.map(function (p) { return fmt(p[0]) + ',' + fmt(p[1]); }).join(' ');
+      out += '<polyline class="zc-chain' + (c.soft ? ' zc-chain-soft' : '') + '" points="' + pts + '"/>';
+      for (var j = 0; j < c.p.length; j++) {
+        out += '<circle class="zc-star' + (!c.soft && j % 3 === 0 ? ' zc-star-major' : '') + '" cx="' + fmt(c.p[j][0]) + '" cy="' + fmt(c.p[j][1]) + '" r="' + (j % 3 === 0 ? 14 : 9.5) + '"/>';
+      }
+    }
+    for (var k = 0; k < spec.sparks.length; k++) {
+      var sp = spec.sparks[k], sx, sy, sr;
+      if (Array.isArray(sp)) {
+        var ch = spec.chains[sp[0]], pi = sp[1];
+        sx = ch.p[pi][0]; sy = ch.p[pi][1]; sr = 18;
+      } else { sx = sp.p[0]; sy = sp.p[1]; sr = 17; }
+      out += '<circle class="zc-spark" cx="' + fmt(sx) + '" cy="' + fmt(sy) + '" r="' + sr + '"/>';
+    }
+    return out + '</svg>';
   }
 
   /* ---------------- 组装加载星幕 ---------------- */
@@ -8231,6 +8259,14 @@ if(t==="lily")return io(i,543,789,0,407,.015,0),{cx:543,cy:724,width:1080,height
     overlay.setAttribute('data-zodiac', z.id);
     ceremony.setAttribute('data-zodiac', z.id);
     bless.setAttribute('data-zodiac', z.id);
+    var yCrestSync = doc.querySelector('.xl-year-crest');
+    if (yCrestSync) {
+      yCrestSync.innerHTML = buildZodiacCrestSVG(z);
+      yCrestSync.style.backgroundImage = 'none';
+      yCrestSync.setAttribute('data-zodiac', z.id);
+    }
+    var yLayerSync = doc.getElementById('xl-year');
+    if (yLayerSync) yLayerSync.setAttribute('data-zodiac', z.id);
     window.__xbCurrentZodiac = { id: z.id, name: z.name, themeTitle: titleName, yearLabel: yearName };
     if (window.__xbGoat) { window.__xbGoat.title = titleName; window.__xbGoat.year = yearName; }
     var yearOn = true;
@@ -9087,5 +9123,32 @@ if(t==="lily")return io(i,543,789,0,407,.015,0),{cx:543,cy:724,width:1080,height
 })();
 
 </script>
+
+<style id="xl-zodiac-constellation-v6">
+  /* 十二生肖星图 · 首帧即见的完整星座草稿；粒子/星线在其上凝结显形。 */
+  .xl-aries-stage .xl-aries-svg .x-ghost-figure{opacity:.86}
+  .xl-aries-stage .xl-aries-svg .x-ghost-chain{fill:none;stroke:rgba(var(--yr-b),.44);stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 3px rgba(var(--yr-glow),.55))}
+  .xl-aries-stage .xl-aries-svg .x-ghost-soft{stroke:rgba(var(--yr-b),.28);stroke-width:1.15}
+  .xl-aries-stage .xl-aries-svg .x-ghost-star{fill:rgba(var(--yr-b),.68);filter:drop-shadow(0 0 3px rgba(var(--yr-glow),.65))}
+  .xl-aries-stage .xl-aries-svg .x-ghost-major{fill:rgba(var(--yr-b),.92)}
+  .xl-aries-stage.burst .xl-aries-svg .x-ghost-figure{opacity:.3;transition:opacity .32s ease}
+  .xl-aries-stage.out .xl-aries-svg .x-ghost-figure{opacity:0;transition:opacity .5s ease}
+
+  /* 仪典底印：把原先固定的花束照片换成与本次引路星图同源的生肖星座印。 */
+  .xl-year-crest[data-zodiac]{background-color:rgb(var(--yr-deep));background-image:radial-gradient(circle at 50% 48%,rgba(var(--yr-glow),.22) 0%,rgba(var(--yr-deep),.2) 52%,rgba(var(--yr-deep),.84) 100%)!important}
+  .xl-year-crest .xl-zodiac-crest-svg{position:relative;z-index:1;width:100%;height:100%;display:block;overflow:visible}
+  .xl-year-crest .zc-halo{fill:rgba(var(--yr-glow),.12)}
+  .xl-year-crest .zc-orbit{fill:none;stroke:rgba(var(--yr-a),.34);stroke-width:5}
+  .xl-year-crest .zc-orbit-dash{stroke:rgba(var(--yr-b),.24);stroke-width:4.5;stroke-dasharray:16 13}
+  .xl-year-crest .zc-chain{fill:none;stroke:rgb(var(--yr-b));stroke-width:17;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 9px rgba(var(--yr-glow),.95))}
+  .xl-year-crest .zc-chain-soft{stroke:rgba(var(--yr-a),.88);stroke-width:11.5;stroke-dasharray:22 12}
+  .xl-year-crest .zc-star{fill:#fffaf0;filter:drop-shadow(0 0 5px rgba(var(--yr-a),.95))}
+  .xl-year-crest .zc-star-major{fill:#ffffff}
+  .xl-year-crest .zc-spark{fill:#ffffff;filter:drop-shadow(0 0 12px rgba(var(--yr-b),1))}
+  @media (max-width:760px){
+    .xl-aries-stage .xl-aries-svg .x-ghost-chain{stroke-width:1.95}
+    .xl-aries-stage .xl-aries-svg .x-ghost-soft{stroke-width:1.4}
+  }
+</style>
 </body>
 </html>
