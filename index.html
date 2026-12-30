@@ -5503,13 +5503,13 @@ if(t==="lily")return io(i,543,789,0,407,.015,0),{cx:543,cy:724,width:1080,height
       <span>以星为引</span><i aria-hidden="true">·</i><span>以花为信</span><i aria-hidden="true">·</i><span>以岁为约</span>
     </div>
     <div class="xl-g-zodiac xl-g-up" aria-label="星岁仪典，2027"><span class="xl-g-zodiac-line"></span><span>星 尘 花 语 · 2 0 2 7</span><span class="xl-g-zodiac-line"></span></div>
-    <button class="xl-g-enter xl-g-up" id="xl-gate-enter" type="button" aria-label="轻触屏幕，唤醒星尘">
+    <button class="xl-g-enter xl-g-up" id="xl-gate-enter" type="button" aria-label="星图自动启封，即将进入；轻触可立即进入并开启配乐">
       <span class="xl-g-ring"><i></i></span>
-      <span class="xl-g-enter-text">轻 触 屏 幕 · 唤 醒 星 尘</span>
+      <span class="xl-g-enter-text">星 图 自 启 · 即 将 入 卷</span>
     </button>
     <div class="xl-g-hint xl-g-up">
       <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 8v4h3l4 3V5L7 8H4z"/><path d="M14 7.5a3.6 3.6 0 0 1 0 5"/></svg>
-      <span>点击后配乐将随之响起 · 建议佩戴耳机</span>
+      <span>轻触任意处可开启配乐 · 建议佩戴耳机</span>
     </div>
   </div>
   <div class="xl-gate-flash" id="xl-gate-flash"></div>
@@ -6082,6 +6082,9 @@ if(t==="lily")return io(i,543,789,0,407,.015,0),{cx:543,cy:724,width:1080,height
      ============================================================ */
   var gate = doc.getElementById('xl-gate');
   var leaving = false;
+  var gateAutoTimer = 0;
+  var gateShownAt = 0;
+  var GATE_AUTO_MS = 5100; /* 开屏显形直到题签/小字落定（约4.7s），再留半息自动入卷，无需等候点按 */
   /* 星烬三愿开坛延时；主花束、星图序章与花信仪程在同一刻起拍。 */
   var RITE_OVERTURE_MS = 3420;
   window.__XL_OVERTURE_MS = RITE_OVERTURE_MS;
@@ -6167,6 +6170,7 @@ if(t==="lily")return io(i,543,789,0,407,.015,0),{cx:543,cy:724,width:1080,height
       if (armed) return;
       armed = true;
       gate.classList.add('xl-show');
+      gateShownAt = Date.now();
     };
     requestAnimationFrame(function () { requestAnimationFrame(arm); });
     setTimeout(arm, 900);
@@ -6334,11 +6338,12 @@ if(t==="lily")return io(i,543,789,0,407,.015,0),{cx:543,cy:724,width:1080,height
     startScene();
   }
 
-  function dismissGate(x, y) {
+  function dismissGate(x, y, auto) {
     if (!gate || leaving) return;
     leaving = true;
-    /* 点击开屏是最可靠的一次用户手势：在这里直接解锁，避免手机端首次只触发延时点击而漏掉音频。 */
-    if (Music) Music.ensure();
+    clearTimeout(gateAutoTimer); gateAutoTimer = 0;
+    /* 真实点击/按键才在当下解锁音频；自动入卷不伪造手势，等首次轻触或按键再由全局手势监听起乐。 */
+    if (Music && !auto) Music.ensure();
     var flash = doc.getElementById('xl-gate-flash');
     if (flash && typeof x === 'number' && typeof y === 'number') {
       flash.style.left = x + 'px';
@@ -6407,6 +6412,24 @@ if(t==="lily")return io(i,543,789,0,407,.015,0),{cx:543,cy:724,width:1080,height
       if (e.repeat) return;
       dismissGate();
     }, true);
+
+    /* 自动入卷：开屏动画完整显形后自己启程；页面在后台时不算时间，回到前台再看完一息。
+       轻触或按键仍可提前跳过，并顺带解锁配乐。 */
+    (function armAutoEnter(delay) {
+      clearTimeout(gateAutoTimer);
+      gateAutoTimer = setTimeout(function () {
+        gateAutoTimer = 0;
+        if (leaving) return;
+        if (doc.hidden || !gateShownAt) {
+          if (doc.hidden) gateShownAt = Date.now(); /* 后台不偷跑开屏，回前台重新计满这一息 */
+          armAutoEnter(350);
+          return;
+        }
+        var remain = GATE_AUTO_MS - (Date.now() - gateShownAt);
+        if (remain > 0) { armAutoEnter(remain); return; }
+        dismissGate(undefined, undefined, true);
+      }, delay);
+    })(GATE_AUTO_MS);
   }
 
   /* ============================================================
