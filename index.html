@@ -7963,13 +7963,36 @@ if(t==="lily")return io(i,543,789,0,407,.015,0),{cx:543,cy:724,width:1080,height
   ZODIACS.forEach(function (z) { ZODIAC_MAP[z.id] = z; });
 
   function buildZodiacDial(spec) {
-    // 十二地支绕星图排成一圈，只点亮本次抽中的那一辰，像星盘落针。
-    var html = '<div class="xl-aries-dial" aria-hidden="true">';
-    for (var di = 0; di < ZODIACS.length; di++) {
-      var da = (-90 + di * 30) * Math.PI / 180;
-      var dx = (50 + Math.cos(da) * 46).toFixed(2);
-      var dy = (50 + Math.sin(da) * 46).toFixed(2);
-      html += '<span class="xl-aries-branch' + (ZODIACS[di].id === spec.id ? ' on' : '') + '" data-zodiac="' + ZODIACS[di].id + '" style="left:' + dx + '%;top:' + dy + '%">' + ZODIACS[di].name.charAt(0) + '</span>';
+    /* 十二地支星盘：完整十二辰环列于星图之外；刻环、辐纹、星芒与抽中辰印同源。 */
+    var html = '<div class="xl-aries-dial" data-selected="' + spec.id + '" aria-hidden="true">';
+    html += '<svg class="xl-dial-astrolabe" viewBox="0 0 100 100" aria-hidden="true" focusable="false">';
+    html += '<g class="xd-rings">' +
+      '<circle class="xd-ring xd-ring-rune" cx="50" cy="50" r="41.35"/>' +
+      '<circle class="xd-ring xd-ring-hair" cx="50" cy="50" r="48.25"/>' +
+      '<circle class="xd-ring xd-ring-outer" cx="50" cy="50" r="49.05"/>' +
+      '</g><g class="xd-ticks">';
+    for (var ti = 0; ti < 72; ti++) {
+      var ta = (ti * 5 - 90) * Math.PI / 180;
+      var isMajor = ti % 6 === 0, isMid = ti % 3 === 0;
+      var tr1 = 41.05, tr2 = isMajor ? 43.10 : (isMid ? 42.58 : 42.08);
+      html += '<line class="xd-tick' + (isMajor ? ' major' : (isMid ? ' mid' : '')) + '" x1="' + (50 + Math.cos(ta) * tr1).toFixed(2) + '" y1="' + (50 + Math.sin(ta) * tr1).toFixed(2) + '" x2="' + (50 + Math.cos(ta) * tr2).toFixed(2) + '" y2="' + (50 + Math.sin(ta) * tr2).toFixed(2) + '"/>';
+    }
+    html += '</g><g class="xd-seps">';
+    for (var di = 0; di < 12; di++) {
+      var sa = (di * 30 - 75) * Math.PI / 180;
+      var sx1 = 50 + Math.cos(sa) * 42.65, sy1 = 50 + Math.sin(sa) * 42.65;
+      var sx2 = 50 + Math.cos(sa) * 47.85, sy2 = 50 + Math.sin(sa) * 47.85;
+      var mx = 50 + Math.cos(sa) * 46.05, my = 50 + Math.sin(sa) * 46.05;
+      html += '<line class="xd-sep" x1="' + sx1.toFixed(2) + '" y1="' + sy1.toFixed(2) + '" x2="' + sx2.toFixed(2) + '" y2="' + sy2.toFixed(2) + '"/>';
+      html += '<path class="xd-mid-star" d="M ' + mx.toFixed(2) + ' ' + (my - .68).toFixed(2) + ' L ' + (mx + .4).toFixed(2) + ' ' + my.toFixed(2) + ' L ' + mx.toFixed(2) + ' ' + (my + .68).toFixed(2) + ' L ' + (mx - .4).toFixed(2) + ' ' + my.toFixed(2) + ' Z"/>';
+    }
+    html += '</g></svg>';
+    for (var i = 0; i < ZODIACS.length; i++) {
+      var z = ZODIACS[i];
+      var a = (-90 + i * 30) * Math.PI / 180;
+      var dx = (50 + Math.cos(a) * 45).toFixed(2);
+      var dy = (50 + Math.sin(a) * 45).toFixed(2);
+      html += '<span class="xl-aries-branch' + (z.id === spec.id ? ' on' : '') + '" data-zodiac="' + z.id + '" style="left:' + dx + '%;top:' + dy + '%;--bi:' + i + '">' + z.name.charAt(0) + '</span>';
     }
     return html + '</div>';
   }
@@ -9148,6 +9171,99 @@ if(t==="lily")return io(i,543,789,0,407,.015,0),{cx:543,cy:724,width:1080,height
   @media (max-width:760px){
     .xl-aries-stage .xl-aries-svg .x-ghost-chain{stroke-width:1.95}
     .xl-aries-stage .xl-aries-svg .x-ghost-soft{stroke-width:1.4}
+  }
+</style>
+
+
+<style id="xl-zodiac-branch-dial-v7">
+  /* ============ 十二地支星盘：十二辰环列于星图外，抽中一辰亮起成印 ============ */
+  .xl-aries-stage .xl-aries-dial{z-index:1}
+  .xl-aries-stage .xl-aries-dial::before,.xl-aries-stage .xl-aries-dial::after{display:none}
+  .xl-aries-stage .xl-aries-svg-host{margin:20px 0 18px}
+  .xl-aries-stage .xl-dial-astrolabe{position:absolute;inset:0;width:100%;height:100%;display:block;overflow:visible;pointer-events:none;z-index:1}
+  .xl-dial-astrolabe .xd-ring,.xl-dial-astrolabe .xd-tick,.xl-dial-astrolabe .xd-sep{fill:none;vector-effect:non-scaling-stroke;stroke-linecap:round}
+  .xl-dial-astrolabe .xd-ring-outer{stroke:rgba(var(--yr-a),.64);stroke-width:1.25;filter:drop-shadow(0 0 5px rgba(var(--yr-glow),.58))}
+  .xl-dial-astrolabe .xd-ring-hair{stroke:rgba(var(--yr-a),.38);stroke-width:.9}
+  .xl-dial-astrolabe .xd-ring-rune{stroke:rgba(var(--yr-a),.36);stroke-width:1;stroke-dasharray:.85 2.05}
+  .xl-dial-astrolabe .xd-tick{stroke:rgba(var(--yr-b),.36);stroke-width:.9}
+  .xl-dial-astrolabe .xd-tick.mid{stroke:rgba(var(--yr-b),.56);stroke-width:1.05}
+  .xl-dial-astrolabe .xd-tick.major{stroke:rgba(var(--yr-b),.78);stroke-width:1.25}
+  .xl-dial-astrolabe .xd-sep{stroke:rgba(var(--yr-a),.32);stroke-width:.9}
+  .xl-dial-astrolabe .xd-mid-star{fill:rgba(var(--yr-b),.74);filter:drop-shadow(0 0 4px rgba(var(--yr-glow),.82))}
+  .xl-aries-stage .xl-aries-branch{
+    z-index:2;width:34px;height:34px;margin:-17px 0 0 -17px;display:grid;place-items:center;box-sizing:border-box;border-radius:50%;
+    border:1px solid rgba(var(--yr-a),.48);
+    background:radial-gradient(circle at 36% 28%,rgba(var(--yr-b),.15) 0%,rgba(var(--yr-deep),.74) 48%,rgba(var(--yr-deep),.92) 100%);
+    box-shadow:0 0 0 3px rgba(var(--yr-deep),.28),0 0 0 4px rgba(var(--yr-a),.11),inset 0 0 10px rgba(var(--yr-glow),.10),0 0 12px rgba(var(--yr-glow),.15);
+    font-family:var(--yr-font,serif);font-size:18px;font-weight:500;line-height:1;letter-spacing:0;
+    color:rgba(var(--yr-b),.80);
+    text-shadow:0 0 10px rgba(var(--yr-glow),.42),0 1px 3px rgba(0,0,0,.78);
+    animation:none;transition:none;
+  }
+  .xl-aries-stage .xl-aries-branch.on{
+    z-index:3;width:38px;height:38px;margin:-19px 0 0 -19px;
+    border:1.6px solid rgba(255,248,228,.95);
+    background:radial-gradient(circle at 42% 32%,rgba(255,250,235,.24) 0%,rgba(var(--yr-glow),.22) 46%,rgba(var(--yr-deep),.86) 100%);
+    box-shadow:0 0 0 3px rgba(var(--yr-a),.34),0 0 0 6px rgba(var(--yr-glow),.08),0 0 24px rgba(var(--yr-glow),.88),inset 0 0 12px rgba(255,250,230,.34);
+    color:#fffaf0;font-size:22px;font-weight:600;
+    text-shadow:0 0 8px rgba(255,255,255,.96),0 0 20px rgba(var(--yr-glow),.96),0 1px 3px rgba(0,0,0,.82);
+    animation:xlBranchLockV7 1.15s cubic-bezier(.2,.9,.3,1.22) both,xlBranchPulseV7 2.8s ease-in-out 1.15s infinite;
+  }
+  .xl-aries-stage .xl-aries-branch.on::before{
+    content:"";position:absolute;inset:-5px;border-radius:50%;border:1px solid rgba(255,247,218,.88);
+    box-shadow:0 0 0 2px rgba(var(--yr-glow),.10),0 0 14px rgba(var(--yr-glow),.76),inset 0 0 10px rgba(var(--yr-glow),.34);
+    pointer-events:none;opacity:.78;animation:xlBranchHaloV7 2.8s ease-in-out infinite;
+  }
+  .xl-aries-stage .xl-aries-branch.on::after{
+    content:"";position:absolute;left:50%;top:-6px;width:6px;height:6px;margin-left:-3px;border-radius:1px;
+    background:#fffaf0;transform:rotate(45deg);
+    box-shadow:0 0 6px #fff,0 0 14px rgba(var(--yr-glow),.96);
+    pointer-events:none;animation:xlBranchGlintV7 2.8s ease-in-out infinite;
+  }
+  @keyframes xlBranchLockV7{
+    0%{opacity:0;transform:scale(2.3);background:rgba(255,249,224,.5);box-shadow:0 0 0 0 rgba(var(--yr-b),.78),0 0 40px rgba(var(--yr-glow),.96)}
+    55%{opacity:1;transform:scale(.9)}
+    100%{opacity:1;transform:none}
+  }
+  @keyframes xlBranchPulseV7{
+    0%,100%{box-shadow:0 0 0 3px rgba(var(--yr-a),.30),0 0 0 6px rgba(var(--yr-glow),.07),0 0 20px rgba(var(--yr-glow),.66),inset 0 0 12px rgba(255,250,230,.30)}
+    50%{box-shadow:0 0 0 3px rgba(var(--yr-a),.44),0 0 0 7px rgba(var(--yr-glow),.06),0 0 30px rgba(var(--yr-glow),.92),inset 0 0 16px rgba(255,250,230,.44)}
+  }
+  @keyframes xlBranchHaloV7{0%,100%{opacity:.58;transform:scale(.98)}50%{opacity:1;transform:scale(1.08)}}
+  @keyframes xlBranchGlintV7{0%,100%{opacity:.72;transform:rotate(45deg) scale(.86)}50%{opacity:1;transform:rotate(45deg) scale(1.15)}}
+  @media (max-width:760px) and (min-height:621px){
+    .xl-aries-stage .xl-aries-svg-host{margin:16px 0 18px}
+    .xl-aries-stage .xl-aries-branch{width:30px;height:30px;margin:-15px 0 0 -15px;font-size:16px}
+    .xl-aries-stage .xl-aries-branch.on{width:34px;height:34px;margin:-17px 0 0 -17px;font-size:19.5px}
+    .xl-aries-stage .xl-aries-branch.on::before{inset:-4px}
+    .xl-aries-stage .xl-aries-branch.on::after{width:5px;height:5px;top:-5px;margin-left:-2.5px}
+    .xl-dial-astrolabe .xd-ring-outer{stroke-width:1.1}
+    .xl-dial-astrolabe .xd-ring-hair{stroke-width:.8}
+    .xl-dial-astrolabe .xd-tick{stroke-width:.8}
+    .xl-dial-astrolabe .xd-tick.mid{stroke-width:.95}
+    .xl-dial-astrolabe .xd-tick.major{stroke-width:1.1}
+    .xl-dial-astrolabe .xd-sep{stroke-width:.8}
+  }
+  @media (max-height:620px){
+    .xl-aries-stage .xl-aries-svg-host{margin:12px 0}
+    .xl-aries-stage .xl-aries-branch{width:24px;height:24px;margin:-12px 0 0 -12px;font-size:14px;border-width:1px}
+    .xl-aries-stage .xl-aries-branch.on{width:28px;height:28px;margin:-14px 0 0 -14px;font-size:17px;border-width:1.5px}
+    .xl-aries-stage .xl-aries-branch.on::before{inset:-3px;border-width:1px}
+    .xl-aries-stage .xl-aries-branch.on::after{width:4px;height:4px;top:-2px;margin-left:-2px}
+    .xl-dial-astrolabe .xd-ring-outer{stroke-width:1}
+    .xl-dial-astrolabe .xd-ring-hair{stroke-width:.72}
+    .xl-dial-astrolabe .xd-tick{stroke-width:.7}
+    .xl-dial-astrolabe .xd-tick.mid{stroke-width:.82}
+    .xl-dial-astrolabe .xd-tick.major{stroke-width:.96}
+    .xl-dial-astrolabe .xd-sep{stroke-width:.7}
+  }
+  @media (max-height:400px){
+    .xl-aries-stage .xl-aries-branch{width:22px;height:22px;margin:-11px 0 0 -11px;font-size:13px}
+    .xl-aries-stage .xl-aries-branch.on{width:26px;height:26px;margin:-13px 0 0 -13px;font-size:16px}
+    .xl-aries-stage .xl-aries-branch.on::before{inset:-3px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .xl-aries-stage .xl-aries-branch.on,.xl-aries-stage .xl-aries-branch.on::before,.xl-aries-stage .xl-aries-branch.on::after{animation:none}
   }
 </style>
 </body>
